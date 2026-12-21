@@ -167,6 +167,8 @@ Operational discipline checklist, valid for **every** turn, even when the reques
 ## 6. Project specifics for the skills `[R-SKILL]`
 > Generic skills in `.agents/skills/`; `request-monitor` (watch of `T` received and `Q`/`S` answers, §6.4) follows §0. `[R-SYNC]` = §1.5 · `[R-DOC]` = §0.1 · `[R-MULTI]` = §1.4 (single resource, no tab labels).
 
+**ROADMAP map:** backlog table §2 · item details §8 · session rows: none (single session; §4 = open findings) · queue §6 (`T`) · operator decisions §3.
+
 ### 6.1 `init-project-context`
 1. Single session: no tab label, no locks; the single resource is the emulator/Appium (§1.4).
 2. Besides the hot part, read `PROJECT_CONTEXT.md` §6.0 (inventory index, `[HOT]`).
@@ -265,10 +267,10 @@ Operational discipline checklist, valid for **every** turn, even when the reques
 ### 6.4 `request-monitor` (cold: read by the skill itself)
 | Label | Direction | File (`ROADMAP.md` of…) | Prefixes | Statuses watched |
 |---|---|---|---|---|
-| incoming | app → here | `.agents/ROADMAP.md` §6 | `T` | `open,in-triage` |
+| incoming | app → here | `.agents/ROADMAP.md` §6 | `T` | `open,in-triage,acked` |
 | results | here → app | `../app-jogo-forca/.agents/ROADMAP.md` §7 | `Q` | `done,refused` |
 | results | here → db | `../bd-jogo-forca/.agents/ROADMAP.md` §6 | `S` | `done,refused` |
-- Specs: `"incoming|.agents/ROADMAP.md|T|open,in-triage" "results|../app-jogo-forca/.agents/ROADMAP.md|Q|done,refused" "results|../bd-jogo-forca/.agents/ROADMAP.md|S|done,refused"`.
+- Specs: `"incoming|.agents/ROADMAP.md|T|open,in-triage,acked" "results|../app-jogo-forca/.agents/ROADMAP.md|Q|done,refused" "results|../bd-jogo-forca/.agents/ROADMAP.md|S|done,refused"`.
 - Handled on its own: **every `T-NNN`** (`[R-APPREQ]`): `in triage` → the APK exists in `docs/apk/` (else `blocked: no APK for T-NNN`) → route to the owning feature (`[R-ROUTE]`) → write/adjust the scenario `@wip` → run 2x isolated against the real app and db → `passed on … (scenario N.M, APK …)` or `failed: A-NNN` (finding in §4 + `Q-NNN` to the app, or `S-NNN` to the db for data). A `Q`/`S` answered `done` → re-run the scenario that motivated it and close the `A-NNN` when it passes.
 - Always asks the operator: a product decision, the operator's sign-off, or a `refused` `Q`/`S` that changes coverage.
 - The emulator and port 4723 are a single resource (`[R-MULTI]`); never remove someone else's isolation.

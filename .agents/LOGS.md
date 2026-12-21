@@ -5,6 +5,7 @@
 
 ## 1. Validations and increments
 > One line per event, most recent first: `- <YYYY-MM-DD> (<session>) · <scenario/identifiers> · request · result`.
+- 2026-12-20 · `T-021`, `T-022`, `T-023` · — · archived from `ROADMAP.md` §6 (`[R-QUEUE]`): acknowledged by the app 2026-12-20; results in the 2026-12-18 `T-021`–`T-023` line. Left: `T-021` (3) turn card (checkable since 2026-12-19), `T-023` (2)–(3) from 2027-01-01.
 - 2026-12-18 (Testes) · `T-013`, `T-015`, `T-016`, `T-017`, `T-019`, `T-020`, `T-024` · — · archived from `ROADMAP.md` §6 (`[R-QUEUE]`): all passed and acknowledged by the app; results in the `T-NNN` entries of this section.
 - 2026-12-18 (Testes) · 6.5 · operator "aprovado" · signed off; `@wip` removed. `T-023` (2)–(3): wait for 2027-01-01 (operator). Full regression on `T-026` approved.
 - 2026-12-18 (Testes) · `T-024` · portrait only + keyboard row 0.7.4.2 · passed: 6.4 turned via system `user_rotation` (Appium rotation refused); `killApp` (`am force-stop` + `pidof`) replaces `terminateApp`, which kept reporting "still running".
