@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+# The suite itself needs an Android device and the live dev database, so it runs locally and its last full run is
+# published as the Allure report. This job checks everything that does not need a device.
+jobs:
+  static:
+    name: Install, step bindings, syntax, docs lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install from the lockfile
+        run: npm ci --no-audit --no-fund
+
+      # Every Gherkin step must bind to exactly one step definition. Cucumber's dry-run exits 0 even with undefined
+      # steps, so the summary decides.
+      - name: Step bindings (Cucumber dry-run)
+        run: |
+          npx cucumber-js --dry-run --import 'tests/steps/**/*.js' --format summary tests/features | tee dry-run.txt
+          if grep -qE '[0-9]+ (undefined|ambiguous)' dry-run.txt; then
+            echo "::error::Undefined or ambiguous steps (see the summary above)"
+            exit 1
+          fi
+
+      - name: Syntax of every script
+        run: git ls-files '*.js' '*.mjs' | xargs -n1 node --check
+
+      - name: Docs lint (.agents)
+        run: npm run docs:lint
