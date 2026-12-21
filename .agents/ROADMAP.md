@@ -10,7 +10,7 @@
   - `T-NNN` received (§6): `T-018` in triage, (2)–(5) wait for the QA inbox in `env.local.json` · `T-021`, `T-022`, `T-023` acknowledged and archived 2026-12-20 (`LOGS.md` §1) · `T-025`, `T-026` in triage (full regression on `T-026`: 50/56; 4.13 and 7.3–7.7 wait for the phone on USB) · `T-004` blocked (items 3–4; 1, 2, 5 passed).
   - `Q-NNN` sent (app §7): `Q-005` open (idle Gradle/Kotlin daemons) · `Q-003`, `Q-004` done, acknowledged · `S-NNN` sent (db §6): `S-006`, `S-005`, `S-004` done 2026-12-18, acknowledged · `S-003` done 2026-12-15, acknowledged.
 - **Last commit:** 2026-12-15, `T-014` (7.7 new; 7.6 text and validated-network wait; spaced free hints).
-- **Repository:** branch `master`, first commit 2026-12-12 (framework + 9 scenarios + README); remote `origin` = github.com/Kal9941/appium-jogo-forca (public).
+- **Repository:** branch `master`, first commit 2026-12-12 (framework + 9 scenarios + README); remote `origin` = github.com/Kal9941/appium-save-the-stickman (public; renamed from `appium-jogo-forca`).
 
 ---
 
@@ -150,7 +150,7 @@
 #### P2-02 Appium showcase gaps (portfolio)
 - Operator, 2026-12-14: the suite also shows recruiters Appium skills; resume later, in this order. Infra first (no new scenario), then real app behavior only (`[R-SCOPE]`: each scenario still needs an operator or `T-NNN` request).
 1. CI: GitHub Actions job on an Android emulator (depends on `P0-02`), badge in the README.
-2. ~~Allure report published~~ — done 2026-12-17: `npm run report:publish` (`scripts/publish-report.mjs`) → branch `gh-pages` → https://kal9941.github.io/appium-jogo-forca/ (badge + link in the README); text only (operator: no screenshots/videos in public), privacy gate (e-mail, JWT, `env.local.json` values), trends carried over; first publication = the 2026-12-17 regression on `T-014` (36 passed, 7 failed, as run).
+2. ~~Allure report published~~ — done 2026-12-17: `npm run report:publish` (`scripts/publish-report.mjs`) → branch `gh-pages` → https://kal9941.github.io/appium-save-the-stickman/ (badge + link in the README); text only (operator: no screenshots/videos in public), privacy gate (e-mail, JWT, `env.local.json` values), trends carried over; first publication = the 2026-12-17 regression on `T-014` (36 passed, 7 failed, as run).
 3. W3C Actions (`performActions`): long press, drag, multi-touch where the app has them.
 4. ~~Failure evidence~~ — done 2026-12-17 (`tests/support/evidence.js`): every scenario recorded, video + `logcat -s Forca` since the scenario start kept and attached to Allure on failure; validated on the Samsung A25 (1.1 green, a throwaway failing scenario left `.mp4`, `.logcat.txt` and both Allure attachments).
 5. `mobile: backgroundApp` (game resumes); orientation change already covered by 6.x (`setOrientation`).

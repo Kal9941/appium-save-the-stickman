@@ -6,11 +6,11 @@
 ![Cucumber](https://img.shields.io/badge/Cucumber-BDD-23D96C?style=for-the-badge&logo=cucumber&logoColor=white)
 ![Supabase](https://img.shields.io/badge/Backend-real%20Supabase%20dev-3FCF8E?style=for-the-badge&logo=supabase&logoColor=white)
 [![AI Governance](https://img.shields.io/badge/AI%20Governance-ACF-blueviolet?style=for-the-badge)](#-ai-agent-governance-agents)
-[![Allure Report](https://img.shields.io/badge/Allure-live%20report-FF7F00?style=for-the-badge&logo=qameta&logoColor=white)](https://kal9941.github.io/appium-jogo-forca/)
+[![Allure Report](https://img.shields.io/badge/Allure-live%20report-FF7F00?style=for-the-badge&logo=qameta&logoColor=white)](https://kal9941.github.io/appium-save-the-stickman/)
 
 > **56 tests** · Android (UiAutomator2) · *Salve o Boneco*, a Kotlin + Jetpack Compose hangman game, driven end to end against its real Supabase `dev` database with no mocks — every expected text is computed from the live config tables at run time.
 >
-> 📊 **[Live Allure report](https://kal9941.github.io/appium-jogo-forca/)** — the last published full run, published as-is (failures included), text only: screenshots and videos stay local because they can show the device's accounts.
+> 📊 **[Live Allure report](https://kal9941.github.io/appium-save-the-stickman/)** — the last published full run, published as-is (failures included), text only: screenshots and videos stay local because they can show the device's accounts.
 
 ---
 
@@ -114,8 +114,8 @@ Every failed scenario writes, under `tests/reports/<SESSION_LABEL>/` (one folder
 **Prerequisites:** Node 18+, Android SDK platform-tools (`adb`), a device or emulator with USB debugging, Java 17+ for the Appium driver.
 
 ```bash
-git clone https://github.com/Kal9941/appium-jogo-forca.git
-cd appium-jogo-forca
+git clone https://github.com/Kal9941/appium-save-the-stickman.git
+cd appium-save-the-stickman
 npm ci
 ```
 
