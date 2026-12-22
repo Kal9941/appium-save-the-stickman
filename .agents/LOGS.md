@@ -5,6 +5,7 @@
 
 ## 1. Validations and increments
 > One line per event, most recent first: `- <YYYY-MM-DD> (<session>) · <scenario/identifiers> · request · result`.
+- 2026-12-21 (Testes) · `T-004` (app) · closed by the operator, passed partially: 1, 2, 5 green (4.5–4.8); 3–4 (D-34, guest with points) not tested by the suite, manual; waiting for the app's Ack.
 - 2026-12-21 (Testes) · 4.9, 8.3, 4.11 · `T-036` (app) · passed 3/3 on the R8 build (`T-035_20261221-2216.apk`, POCO X7 Pro, wifi adb); one-off reopen check: Google session restored; archived from `ROADMAP.md` §6 after the app's Ack.
 - 2026-12-21 (Testes) · 6.6, 6.7, 6.8, 6.9 · operator "aprovo" · signed off; `@wip` removed.
 - 2026-12-21 (Testes) · `T-036` (app) · blocked: no Google account on the A25; on the R8 build 8.3 green, 4.9 and 4.11 red by the "add an account" screen; operator to provide the account or the POCO.

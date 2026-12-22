@@ -7,7 +7,7 @@
 - **67 scenarios** (1.1–1.3 · 2.1–2.8 · 3.1–3.2 · 4.1–4.17 · 5.1–5.11 · 6.1–6.9 · 7.1–7.7 · 8.1–8.10) — same source as `PROJECT_CONTEXT.md` §1. Active `@wip`/`@skip`: none; all 67 signed off.
 - **Device for now (operator, 2026-12-12):** the operator's phone over **USB** (`DEVICE_UDID=<usb-serial>`), installing the `T-NNN` APK from `docs/apk/` (`[R-APK]`), until the AVD (`P0-02`) exists.
 - **Queues** (open or unacknowledged only; closed requests in `LOGS.md` §1):
-  - `T-NNN` received (§6): `T-004` blocked (items 3–4; 1, 2, 5 passed)
+  - `T-NNN` received (§6): `T-004` passed partially 2026-12-21 (closed by the operator; items 3–4 manual; waiting for the app's Ack)
   - `Q-NNN` sent (app §7): `Q-008` done, acknowledged 2026-12-21 · `S-NNN` sent (db §6): `S-008` done, acknowledged 2026-12-21.
 - **Last commit:** 2026-12-21, `T-036` (Google sign-in on the R8 build); before it `86a2ed7`, `T-025`, `T-033`–`T-035` (6.6–6.9 new).
 - **Repository:** branch `master`, first commit 2026-12-12 (framework + 9 scenarios + README); remote `origin` = github.com/Kal9941/appium-save-the-stickman (public; renamed from `appium-jogo-forca`).
@@ -31,6 +31,7 @@
 ---
 
 ## 3. Operator decisions
+- 2026-12-21: `T-004` closed; its items 3–4 (guest **with** points linking to Google, D-34 discard dialog) stay manual, outside the suite.
 - 2026-12-14 (`T-008`): the QA account always uses an obvious test nickname (`qa_teste_<6>`, `freeNickname`), never a real name — it shows in the `dev` ranking; Google link of a guest **with** points (D-34) stays manual; 4.11 may leave the app signed in to the device's Google account (the next scenario's reset clears it).
 - 2026-12-13: `[R-SCOPE]` — test only what the app (`T-NNN`) or the operator requests; regression (whole suite) only with the operator's express approval.
 - 2026-12-12: after `Q-001` was refused, wait for the app's R2-01 (`P-06` email test login) for the known-word scenarios (win, score, level up, accents); no workaround, no non-deterministic win scenario.
@@ -75,8 +76,10 @@
   - (3) Google link: guest with points (play one word) → `home_button_google` → pick the device's Google account in the system sheet (the account must be a test user of the app's OAuth consent screen) → notice "Conta conectada.", same points, `home_text_account`.
   - (4) D-34: sign out → as the new guest play one word → `home_button_google` with the same Google account → `account_dialog` with the guest's points in the body; `account_button_cancel` keeps the guest; repeat → `account_button_confirm` → the Google account's points return.
   - (5) If allowed by the device: no network → "Sair" → offline notice, still signed in. If the sheet does not open or errors, report the Logcat line `Forca: google credential -> <Exception> (<type>)` (Android OAuth client/SHA-1 or test-user setup).
-- **Status:** blocked: items 3–4 (Google link, D-34) — need a Google test user on the device and a deterministic way to give a guest points (a guest earns points only by winning a random word; operator decision 2026-12-12: no non-deterministic win); operator chose to keep them manual for now; 2026-12-14: the operator will align the Google login setup with the app and then request the test. Items 1, 2, 5 passed on 2026-12-13 (APK `T-004_20261213-2108.apk`, SHA-256 checked; 4.5–4.8 new, `@wip`, green 2x isolated).
+- **Status:** passed partially on 2026-12-21 (closed by the operator) — items 1, 2, 5 passed on 2026-12-13 (4.5–4.8, APK `T-004_20261213-2108.apk`). Items 3–4 with guest points (Google link and discard dialog, D-34) **not tested by the suite**: manual, operator's decision; a new `T-NNN` if they are to be automated.
+  - Before: blocked: items 3–4 (Google link, D-34) — need a Google test user on the device and a deterministic way to give a guest points (a guest earns points only by winning a random word; operator decision 2026-12-12: no non-deterministic win); operator chose to keep them manual for now; 2026-12-14: the operator will align the Google login setup with the app and then request the test. Items 1, 2, 5 passed on 2026-12-13 (APK `T-004_20261213-2108.apk`, SHA-256 checked; 4.5–4.8 new, `@wip`, green 2x isolated).
   - 2026-12-14: item 3 for a guest with 0 pts is covered by 4.11 (`T-008` item 4); items 3–4 with guest points (D-34) stay manual (operator, §3).
+- **Ack:** 2026-12-21
 ## 8. Backlog item details
 
 #### P0-01 Framework bootstrap
