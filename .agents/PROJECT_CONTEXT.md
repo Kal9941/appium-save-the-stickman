@@ -24,10 +24,10 @@ End-to-end Appium suite of the Android hangman game `app-jogo-forca`, against th
 | `3.levels.feature` | 2 | Points and levels, scoring help (example and sections from the config) | `T-019` |
 | `4.account.feature` | 17 | dev QA login / QA guest (D-36), account UI and sign-out (T-004), nickname, nickname filter, Google sign-in, no email entry point (D-56; 4.13/4.14), one free nickname change then paid, first nickname choice | `T-003`…`T-008`, `T-015`, `T-018`, `T-020`, `T-029`; needs `qa.*` in `env.local.json`; 4.8 `@offline` |
 | `5.daily.feature` | 11 | Word of the day: card available / in progress / done, daily game badge, lost and won daily Result, guest lock, streak (0, seeded 2 → day-3 bonus), one `daily_status` per Home return, daily reminder (`qa_notify` shown / skipped, notification opens Home), notification permission asked once | `T-009`, `T-010`, `T-013`, `T-016`; QA word PORTA-RETRATO + `qa_seed_streak` (db `S-003`) |
-| `6.ranking.feature` | 5 | Ranking: daily/weekly/monthly points with own row, quick tab switching, portrait when turned, guest login dialog, own history sheet | `T-007`, `T-008`, `T-013`, `T-021`, `T-024` |
+| `6.ranking.feature` | 9 | Ranking: daily/weekly/monthly points with own row, quick tab switching, portrait when turned, guest login dialog, own history sheet, turn card of a closed day/week (6.6–6.9) | `T-007`, `T-008`, `T-013`, `T-021`, `T-024`, `T-034`; db `qa_seed_turns` (S-008) |
 | `8.settings.feature` | 10 | Settings: dark mode, guest account section, Google sheet cancel, app version, daily reminder on/off (signed in) and no reminder for guests (T-005, T-006, T-008, T-016), data/account deletion (T-031; 8.7–8.10; 8.8 `@offline`; 8.10 uses the db `S-007` account) | |
 | `7.offline.feature` | 7 | Offline screen (R1): launch, start a game; offline practice (R3-01): free hints, double-tap guard, win, loss, connection back | `@offline`; 7.3–7.6 turn the phone radios off (USB) |
-| **Total** | **63** | all signed off by the operator (9 on 2026-12-12; 2.7, 7.2 on 2026-12-13; 4.1–4.11, 5.1–5.5, 6.1–6.3, 8.1–8.4 on 2026-12-14; 5.6–5.8, 6.4, 7.3–7.6 and the `T-010`/`T-013` changes to 5.1, 5.3–5.5 on 2026-12-15; 7.7 on 2026-12-15; 4.12 on 2026-12-17; 5.9–5.11, 8.5, 8.6, 4.13, 4.14, 3.2, 4.15–4.17, 6.5 on 2026-12-18; 4.13, 4.14 rewritten for `T-029` on 2026-12-20; 1.2, 1.3, 2.8, 4.13, 4.14, 8.7–8.10 on 2026-12-21) | run on the operator's phone (USB) |
+| **Total** | **67** | all signed off by the operator (9 on 2026-12-12; 2.7, 7.2 on 2026-12-13; 4.1–4.11, 5.1–5.5, 6.1–6.3, 8.1–8.4 on 2026-12-14; 5.6–5.8, 6.4, 7.3–7.6 and the `T-010`/`T-013` changes to 5.1, 5.3–5.5 on 2026-12-15; 7.7 on 2026-12-15; 4.12 on 2026-12-17; 5.9–5.11, 8.5, 8.6, 4.13, 4.14, 3.2, 4.15–4.17, 6.5 on 2026-12-18; 4.13, 4.14 rewritten for `T-029` on 2026-12-20; 1.2, 1.3, 2.8, 4.13, 4.14, 6.6–6.9, 8.7–8.10 on 2026-12-21) | run on the operator's phone (USB) |
 
 ---
 
@@ -82,7 +82,7 @@ appium-jogo-forca/
 | `3.levels.feature` · 3.1–3.2 | 2 | Points and levels | Points (§10.2), scoring help (§10.14) · `PointsPage.js`, `ScoringHelpPage.js` · `T-019` |
 | `4.account.feature` · 4.1–4.17 | 17 | Account | Home (§10.1), Points (§10.2), Game (§10.5), notice (§10.4), logout dialog (§10.8), Settings (§10.9), nickname dialog (§10.10), Google sheet (system UI), email screen (§10.13) · `QaAccountService.js`, `NicknameDialog.js`, `EmailPage.js` · `T-003`, `T-004`, `T-007`, `T-008`, `T-018`, `T-020`; db `qa_set_nickname_changes` (S-005), `qa_clear_nickname` (S-006) |
 | `5.daily.feature` · 5.1–5.11 | 11 | Word of the day | Home card (§10.1), Game badge (§10.5), daily Result (§10.6), Ranking (§10.11), login dialog (§10.12), Settings (§10.9) · `DailyCard.js`, `QaAccountService.dailyStatus`/`seedStreak`, app log `files/forca.log`, notification shade, permission prompt (system UI) · `T-009`, `T-010`, `T-013`, `T-016` |
-| `6.ranking.feature` · 6.1–6.5 | 5 | Ranking | Home (§10.1), Ranking (§10.11), login dialog (§10.12) · `RankingPage.js`, `QaAccountService.js` · `T-007`, `T-008`, `T-013` |
+| `6.ranking.feature` · 6.1–6.9 | 9 | Ranking | Home (§10.1), Ranking, turn card and history sheet (§10.11), login dialog (§10.12) · `RankingPage.js`, `QaAccountService.js` (`seedTurns`, `unseenTurns`) · `T-007`, `T-008`, `T-013`, `T-021`, `T-034` |
 | `8.settings.feature` · 8.1–8.10 | 10 | Settings | Settings (§10.9), delete dialog (§10.8) · `SettingsPage.js` · `T-005`, `T-006`, `T-008`, `T-016`, `T-031` |
 | `7.offline.feature` · 7.1–7.7 | 7 | Offline | Offline (§10.3), Game (§10.5), practice Result (§10.6) · `OfflinePage.js`, `practicePack.js` (pack read from the APK) · `T-001`, `T-011`, `T-012`, `T-014` |
 
@@ -179,7 +179,11 @@ appium-jogo-forca/
 | 6.2 | 15 | Switching the ranking tabs quickly ends on the last tab tapped with its content | — | quick Mensal/Diário/Semanal taps ending on Mensal → own row loaded, no endless loading |
 | 6.3 | 23 | A guest opening the ranking gets the login dialog and can dismiss it | — | guest → "Ver ranking" → `login_dialog`; cancel → closed, no Ranking, guest footer |
 | 6.4 | 30 | The weekly ranking sits between the daily and the monthly tabs and stays put when the phone is turned | — | Diário < Semanal < Mensal, no `ranking_tab_overall`; Semanal: caption, own row ranked from the db; system rotation forced to landscape (`user_rotation`, restored) → app window stays portrait (D-53, `T-024`), Semanal still selected |
-| 6.5 | 42 | The own history sheet of each tab matches the closed periods of the account | — | "Meu histórico" → sheet "Meu histórico · Diário" / "· Mensal": `ranking_history` empty → "Ainda não há histórico aqui…", no best card; else caption, best card, row 1 `content-desc` ", Nº, N pts" (`T-021` item 2) |
+| 6.5 | 42 | The own history sheet of each tab matches the closed periods of the account | — | "Meu histórico" → sheet "Meu histórico · Diário" / "· Mensal": `ranking_history` empty → "Ainda não há histórico aqui…", no best card; else caption, best card, row 1 `content-desc` (on a child node) ", Nº, N pts" (`T-021` item 2) |
+| 6.6 | 54 | The card of the closed day shows the final result once and opens the daily ranking | — | `qa_seed_turns` → Ranking → `ranking_turn_*`: "O dia DD/MM terminou", place, body, fresh and both buttons equal to the `ranking_unseen_turns` row; "Ver o ranking de hoje" → Diário selected; reopening: no card for 6 s and `ranking_unseen_turns` = `[]` (`T-034`) |
+| 6.7 | 66 | The own history opened from the card of the closed day includes that day | — | "Meu histórico" on the card → "Meu histórico · Diário", row 1 = "DD/MM, Nº, N pts" of the card; reopening: no card |
+| 6.8 | 79 | Dismissing the card of the closed day with the system back counts as seen | — | system back → card closed, Diário selected; reopening: no card |
+| 6.9 | 91 | With a day and a week closed the cards come oldest first and the week's opens the weekly ranking | — | `qa_seed_turns(true)`: week first, except on Mondays (day first); "A semana de DD/MM a DD/MM terminou", "Ver o ranking desta semana" → Semanal selected; reopening: no card |
 
 ## 7. Error categories
 | Category | Meaning | First step |
@@ -223,7 +227,8 @@ appium-jogo-forca/
 | R2 Google sign-in of a guest with 0 pts | 4.11 | covered |
 | R2 rankings (daily/overall, own row, tab switching, guest login dialog) | 6.1–6.3 | covered |
 | R4 weekly ranking (tab order, caption, own row) | 6.4 | covered; `RankingRoute(tab="weekly")` entry: no screen passes it |
-| R5-06 rankings Diário · Semanal · Mensal ("N pts", captions in Brasília time, own row ranked), "Meu histórico" sheet | 6.1, 6.2, 6.4, 6.5 | covered; turn card (`ranking_turn_*`) open: first closed period is the daily of 2026-12-18, check from 2026-12-19 |
+| R5-06 rankings Diário · Semanal · Mensal ("N pts", captions in Brasília time, own row ranked), "Meu histórico" sheet | 6.1, 6.2, 6.4, 6.5 | covered |
+| R5-06 turn card of a closed day / week (D-46): texts, confirm, history, back, shown once, order | 6.6–6.9 | covered; monthly card pending: first one on 2027-01-01 (`T-023`) |
 | R5 portrait only on phones (D-53) | 6.4 | covered |
 | R5-07 monthly level ("N pts no mês", `points_text_total`, help copy, turn-card level line) | — | open: active only from `game_rules.monthly_level_from` (2027-01-01 on `dev`); before it, unchanged (1.x/3.x regression green, `T-023` (1)) |
 | R2 app version in Settings | 8.4 | covered |

@@ -1,7 +1,7 @@
 import { Given, When, Then } from '@wdio/cucumber-framework'
 import { expect, driver } from '@wdio/globals'
 import { HomePage, HOME } from '../pages/HomePage.js'
-import { RankingPage, RANKING, LOGIN_DIALOG, HISTORY } from '../pages/RankingPage.js'
+import { RankingPage, RANKING, LOGIN_DIALOG, HISTORY, TURN } from '../pages/RankingPage.js'
 import { QaAccountService } from '../services/QaAccountService.js'
 import { freeNickname } from './4.account.steps.js'
 
@@ -227,8 +227,9 @@ async function expectHistory(kind) {
     expect(await ranking().textOf(HISTORY.caption)).toBe(HISTORY_CAPTION[kind])
     expect(await ranking().count(HISTORY.best)).toBe(1)
     // Newest first: row 1 carries the newest period's position and points (`content-desc` "<label>, Nº, N pts").
+    // Compose puts it on a child node of the row, not on the tagged one (dump 2026-12-21).
     const first = server.rows[0]
-    const desc = await ranking().attribute(HISTORY.row(1), 'content-desc')
+    const desc = await ranking().descriptionOf(HISTORY.row(1))
     expect(desc).toContain(`, ${first.position}º, ${pts(first.points)}`)
   }
 }
@@ -244,4 +245,127 @@ Then('the history sheet of the monthly tab matches the account\'s closed periods
 When('the player closes the history sheet', async () => {
   await driver.back()
   await ranking().waitForGone(HISTORY.title)
+})
+
+// ---- 6.6–6.9 The turn card of a closed period (T-034, D-46)
+
+const dayMonth = (iso, plusDays = 0) => {
+  const [y, m, d] = iso.split('-').map(Number)
+  const date = new Date(Date.UTC(y, m - 1, d + plusDays))
+  return `${String(date.getUTCDate()).padStart(2, '0')}/${String(date.getUTCMonth() + 1).padStart(2, '0')}`
+}
+const yesterdayBrt = () => new Intl.DateTimeFormat('en-CA', { timeZone: BRT }).format(new Date(Date.now() - 24 * 60 * 60 * 1000))
+const TURN_TEXT = {
+  daily: {
+    label: (start) => dayMonth(start),
+    title: (label) => `O dia ${label} terminou`,
+    body: (label, points) => `No ranking diário de ${label}, com ${points} pontos.`,
+    fresh: 'Hoje começou do zero: boa sorte!',
+    confirm: 'Ver o ranking de hoje',
+  },
+  weekly: {
+    label: (start) => `${dayMonth(start)} a ${dayMonth(start, 6)}`,
+    title: (label) => `A semana de ${label} terminou`,
+    body: (label, points) => `No ranking semanal de ${label}, com ${points} pontos.`,
+    fresh: 'Uma nova semana começou do zero: boa sorte!',
+    confirm: 'Ver o ranking desta semana',
+  },
+}
+// The card opens after the list loads, one `ranking_unseen_turns` call later.
+const TURN_CARD_MS = 15000
+// Observation window for "no card" (`[R-AFP]`): longer than the card took to open when there was one.
+const NO_CARD_WINDOW_MS = 6000
+
+// The card on screen is `turn`, a row of `ranking_unseen_turns`. The position is asserted by its sentence.
+async function expectTurnCard(turn) {
+  const text = TURN_TEXT[turn.period]
+  const label = text.label(turn.periodStart)
+  await driver.waitUntil(async () => (await ranking().count(TURN.title)) > 0 && (await ranking().textOf(TURN.title)) === text.title(label), {
+    timeout: TURN_CARD_MS, interval: 300, timeoutMsg: `turn card "${text.title(label)}" not shown within ${TURN_CARD_MS}ms`,
+  })
+  expect(await ranking().textOf(TURN.place)).toBe(`Você ficou em ${turn.position}º lugar`)
+  expect(await ranking().textOf(TURN.body)).toBe(text.body(label, turn.points.toLocaleString('pt-BR')))
+  expect(await ranking().textOf(TURN.fresh)).toBe(text.fresh)
+  expect(await ranking().labelOf(TURN.confirm)).toBe(text.confirm)
+  expect(await ranking().labelOf(TURN.history)).toBe('Meu histórico')
+}
+
+Given('the QA account has not seen yesterday\'s closed ranking', async function () {
+  this.turns = await QaAccountService.seedTurns()
+  expect(this.turns.map((t) => t.period)).toEqual(['daily'])
+  expect(this.turns[0].periodStart).toBe(yesterdayBrt())
+})
+
+Given('the QA account has not seen yesterday\'s and last week\'s closed rankings', async function () {
+  this.turns = await QaAccountService.seedTurns({ weekly: true })
+  expect(this.turns.map((t) => t.period).sort()).toEqual(['daily', 'weekly'])
+})
+
+// Unlike "the player opens the ranking", marks nothing as seen: the turn card must open.
+When('the player opens the ranking with closed periods still unseen', async () => {
+  await home().waitUntilLoaded()
+  await home().tap(RANKING.open)
+})
+
+Then('the turn card shows the result of the closed day', async function () {
+  await expectTurnCard(this.turns[0])
+})
+
+When('the player goes on to the current ranking from the turn card', async () => {
+  await ranking().tap(TURN.confirm)
+})
+
+When('the player dismisses the turn card with the system back', async () => {
+  await driver.back()
+})
+
+When('the player opens the own history from the turn card', async () => {
+  await ranking().tap(TURN.history)
+  await ranking().waitForVisible(HISTORY.title, 15000)
+  await ranking().waitForGone(HISTORY.loading, 20000)
+})
+
+Then(/^the turn card is closed with the (daily|weekly) tab selected$/, async (kind) => {
+  await ranking().waitForGone(TURN.title)
+  await waitForTab(TAB[kind])
+  await expectSelected(kind)
+  expect(await ranking().labelOf(RANKING.caption)).toBe(CAPTION[kind]())
+})
+
+Then('the daily history sheet starts with the closed day of the card', async function () {
+  await expectHistory('daily')
+  const [turn] = this.turns
+  const desc = await ranking().descriptionOf(HISTORY.row(1))
+  expect(desc).toBe(`${dayMonth(turn.periodStart)}, ${turn.position}º, ${pts(turn.points)}`)
+})
+
+// The week's card goes on to its ranking and the day's is dismissed (the tab stays), so the weekly tab ends
+// selected in either order: the week comes first except on Mondays, when both periods ended together (db S-008).
+Then('the turn cards come oldest first, the week\'s one going on to the weekly ranking', async function () {
+  const mondayBrt = new Intl.DateTimeFormat('en-US', { weekday: 'long', timeZone: BRT }).format(new Date()) === 'Monday'
+  expect(this.turns.map((t) => t.period)).toEqual(mondayBrt ? ['daily', 'weekly'] : ['weekly', 'daily'])
+  for (const turn of this.turns) {
+    await expectTurnCard(turn)
+    if (turn.period === 'weekly') await ranking().tap(TURN.confirm)
+    else await driver.back()
+  }
+})
+
+When('the player leaves the ranking and opens it again', async () => {
+  await ranking().tap(RANKING.back)
+  await home().waitUntilLoaded()
+  await home().tap(RANKING.open)
+  await ranking().waitUntilLoaded()
+})
+
+// The list is loaded (right screen) and stays without a card for the whole window; the server agrees.
+Then('no turn card is shown again', async () => {
+  await ranking().waitForVisible(RANKING.me)
+  const end = Date.now() + NO_CARD_WINDOW_MS
+  while (Date.now() < end) {
+    expect(await ranking().count(TURN.title)).toBe(0)
+    await driver.pause(500)
+  }
+  expect(await ranking().count(RANKING.me)).toBe(1)
+  expect(await QaAccountService.unseenTurns()).toEqual([])
 })

@@ -37,6 +37,17 @@ export const HISTORY = {
   empty: 'history_text_empty',
 }
 
+// Turn card of a closed period (D-46, `T-034`; app §10.11), a dialog over the ranking.
+export const TURN = {
+  dialog: 'ranking_turn_dialog',
+  title: 'ranking_turn_text_title',
+  place: 'ranking_turn_text_place',
+  body: 'ranking_turn_text_body',
+  fresh: 'ranking_turn_text_fresh',
+  confirm: 'ranking_turn_button_confirm',
+  history: 'ranking_turn_button_history',
+}
+
 export const LOGIN_DIALOG = {
   dialog: 'login_dialog',
   title: 'login_text_title',

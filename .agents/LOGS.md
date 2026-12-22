@@ -5,6 +5,13 @@
 
 ## 1. Validations and increments
 > One line per event, most recent first: `- <YYYY-MM-DD> (<session>) · <scenario/identifiers> · request · result`.
+- 2026-12-21 (Testes) · 6.6, 6.7, 6.8, 6.9 · operator "aprovo" · signed off; `@wip` removed.
+- 2026-12-21 (Testes) · `T-036` (app) · blocked: no Google account on the A25; on the R8 build 8.3 green, 4.9 and 4.11 red by the "add an account" screen; operator to provide the account or the POCO.
+- 2026-12-21 (Testes) · new 6.6–6.9 `@wip` · `T-034` (app), `S-008` (db `qa_seed_turns`) · turn card of a closed day/week green 2x on the A25 (`T-034_20261221-2219.apk`). Shared `expectHistory` fixed (row description on a child node): 6.5 depends on it: re-run once, green (operator OK). Not covered: week-first order (Monday), outside tap. Archived after the app's Ack.
+- 2026-12-21 (Testes) · `A-007` · `Q-008` (app) done, acknowledged · `ranking_turn_text_position` is hidden from the tree on purpose; app inventory fixed, no APK; 6.6–6.9 keep asserting the position by `ranking_turn_text_place`.
+- 2026-12-21 (Testes) · 1.1, 2.1, 7.3–7.7, 8.1, 8.7–8.10 · `T-035` (app) · passed 12/12 on the R8 build (`T-035_20261221-2216.apk`, A25, USB); 7.7, 8.7–8.10 needed a re-run (USB drop left the phone without network); 5.x cannot run on it (`run-as`); archived from `ROADMAP.md` §6 after the app's Ack.
+- 2026-12-21 (Testes) · 1.1, 2.1, 8.1 · `T-033` (app) · smoke passed 1x each on the A25 (USB, `T-033_20261221-2003.apk`, `devDebug`; the minified release build not tested); archived from `ROADMAP.md` §6 after the app's Ack.
+- 2026-12-21 (Testes) · 7.3 · `T-025` (app) · passed 2x isolated on the A25 (USB, `T-033_20261221-2003.apk`); with the 2026-12-18/20 regression (all green after re-runs) closes the D-54 screen scale request; archived from `ROADMAP.md` §6 after the app's Ack.
 - 2026-12-21 (acf) · `.agents/` · operator request · ACF v2.6.0: new common rules (`[R-RESULT]`, `[R-TESTGUARD]`, `[R-DESTRUCT]`, `[R-REUSE]`, `[R-DEPS]`), profile rules revised, `guards/` added; docs lint green.
 - 2026-12-21 (acf) · `.agents/` · operator request · ACF v2.5.0: linter and skills from the templates, new `[R-FRESH]`; docs lint green.
 - 2026-12-21 (Testes) · 2.8, 8.9, 8.10 · operator "aprovados" · signed off; `@wip` removed.

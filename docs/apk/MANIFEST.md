@@ -277,3 +277,20 @@
 - Changes since previous APK:
   - c591075 build(release): shrink with R8 and sign with the upload key (R6-02)
 - SHA-256: e0726dd06fb76ba7aef98275de705652a8b505907f6563333a061fb576c742b1
+
+## T-035_20261221-2216.apk
+- Commit: 86a52aa+dirty · Built: 2026-12-21 22:18 · Flavor: devRelease · versionName 0.9.1.2 · versionCode 27
+- Requests: T-035
+- Changes since previous APK:
+  - 86a52aa docs(agents): record T-025 and T-033, request T-034 and close P0-03
+  - f810f96 chore(agents): ask before destructive commands (ACF hook)
+  - 1f007ef docs(agents): adopt ACF v2.6.0 with guard rules
+  - e8f129f docs(agents): adopt ACF v2.5.0 with drift checks
+- SHA-256: 0fc07e7c24a2f7256710df4bca5d6255c36eecec804cca9332edc107bb7765de
+
+## T-034_20261221-2219.apk
+- Commit: 86a52aa+dirty · Built: 2026-12-21 22:19 · Flavor: devDebug · versionName 0.9.1.2 · versionCode 27
+- Requests: T-034
+- Changes since previous APK:
+  - (no new commits)
+- SHA-256: e0726dd06fb76ba7aef98275de705652a8b505907f6563333a061fb576c742b1

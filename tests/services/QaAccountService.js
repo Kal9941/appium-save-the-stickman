@@ -100,6 +100,24 @@ export const QaAccountService = {
     return result.body
   },
 
+  // Makes yesterday's closed daily period unseen for the QA account and, with `weekly`, last week's too; every
+  // other one is marked seen (db `qa_seed_turns`, S-008) → the same list as `unseenTurns`.
+  async seedTurns({ weekly = false } = {}) {
+    const token = await this.signIn()
+    const result = await call('/rest/v1/rpc/qa_seed_turns', { body: { p_weekly: weekly }, token })
+    if (result.status !== 200) throw new Error(`rpc_error: qa_seed_turns answered ${result.status} ${JSON.stringify(result.body)}`)
+    return result.body
+  },
+
+  // Closed periods the QA account has not seen, oldest first (db `ranking_unseen_turns`, F-012); marks nothing →
+  // `[{ period, periodStart, position, points, players }]`.
+  async unseenTurns() {
+    const token = await this.signIn()
+    const result = await call('/rest/v1/rpc/ranking_unseen_turns', { body: {}, token })
+    if (result.status !== 200) throw new Error(`rpc_error: ranking_unseen_turns answered ${result.status} ${JSON.stringify(result.body)}`)
+    return result.body
+  },
+
   // Marks every closed ranking period of the QA account as seen (db `ranking_unseen_turns` / `mark_turns_seen`,
   // F-012), so the turn cards (`ranking_turn_dialog`, app D-46) do not cover the ranking → how many there were.
   async markTurnsSeen() {

@@ -50,3 +50,51 @@ Feature: Ranking
     And the player switches to the monthly ranking
     And the player opens the own history
     Then the history sheet of the monthly tab matches the account's closed periods
+
+  Scenario: 6.6 The card of the closed day shows the final result once and opens the daily ranking
+    Given the QA account has 99 points, a nickname and won the word of the day on the last 2 days
+    And the QA account has not seen yesterday's closed ranking
+    And the app is launched with the QA login
+    And the home screen shows the QA account's level and 99 points
+    When the player opens the ranking with closed periods still unseen
+    Then the turn card shows the result of the closed day
+    When the player goes on to the current ranking from the turn card
+    Then the turn card is closed with the daily tab selected
+    When the player leaves the ranking and opens it again
+    Then no turn card is shown again
+
+  Scenario: 6.7 The own history opened from the card of the closed day includes that day
+    Given the QA account has 99 points, a nickname and won the word of the day on the last 2 days
+    And the QA account has not seen yesterday's closed ranking
+    And the app is launched with the QA login
+    And the home screen shows the QA account's level and 99 points
+    When the player opens the ranking with closed periods still unseen
+    Then the turn card shows the result of the closed day
+    When the player opens the own history from the turn card
+    Then the daily history sheet starts with the closed day of the card
+    When the player closes the history sheet
+    And the player leaves the ranking and opens it again
+    Then no turn card is shown again
+
+  Scenario: 6.8 Dismissing the card of the closed day with the system back counts as seen
+    Given the QA account has 99 points, a nickname and won the word of the day on the last 2 days
+    And the QA account has not seen yesterday's closed ranking
+    And the app is launched with the QA login
+    And the home screen shows the QA account's level and 99 points
+    When the player opens the ranking with closed periods still unseen
+    Then the turn card shows the result of the closed day
+    When the player dismisses the turn card with the system back
+    Then the turn card is closed with the daily tab selected
+    When the player leaves the ranking and opens it again
+    Then no turn card is shown again
+
+  Scenario: 6.9 With a day and a week closed the cards come oldest first and the week's opens the weekly ranking
+    Given the QA account has 99 points, a nickname and won the word of the day on the last 2 days
+    And the QA account has not seen yesterday's and last week's closed rankings
+    And the app is launched with the QA login
+    And the home screen shows the QA account's level and 99 points
+    When the player opens the ranking with closed periods still unseen
+    Then the turn cards come oldest first, the week's one going on to the weekly ranking
+    And the turn card is closed with the weekly tab selected
+    When the player leaves the ranking and opens it again
+    Then no turn card is shown again

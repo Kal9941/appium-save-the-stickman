@@ -4,12 +4,12 @@
 
 ## 1. Status
 - **Phase:** running — framework built (`P0-01`, 2026-12-12); scenarios run on the operator's phone over USB with the immutable `T-NNN` APKs in `docs/apk/` since `T-001` (2026-12-13). The dedicated AVD (`P0-02`) is still pending, so `P0-01` stays open by its own criterion (§8).
-- **63 scenarios** (1.1–1.3 · 2.1–2.8 · 3.1–3.2 · 4.1–4.17 · 5.1–5.11 · 6.1–6.5 · 7.1–7.7 · 8.1–8.10) — same source as `PROJECT_CONTEXT.md` §1. Active `@wip`/`@skip`: none; all 63 signed off.
+- **67 scenarios** (1.1–1.3 · 2.1–2.8 · 3.1–3.2 · 4.1–4.17 · 5.1–5.11 · 6.1–6.9 · 7.1–7.7 · 8.1–8.10) — same source as `PROJECT_CONTEXT.md` §1. Active `@wip`/`@skip`: none; all 67 signed off.
 - **Device for now (operator, 2026-12-12):** the operator's phone over **USB** (`DEVICE_UDID=<usb-serial>`), installing the `T-NNN` APK from `docs/apk/` (`[R-APK]`), until the AVD (`P0-02`) exists.
 - **Queues** (open or unacknowledged only; closed requests in `LOGS.md` §1):
-  - `T-NNN` received (§6): `T-025` in triage (**next session, operator 2026-12-21:** 7.3 on the A25) · `T-033` in triage (smoke 1.1, 2.1, 8.1) · `T-004` blocked (items 3–4; 1, 2, 5 passed)
-  - `Q-NNN` sent (app §7): `Q-007` done, acknowledged 2026-12-21 · `S-NNN` sent (db §6): `S-007` done, acknowledged 2026-12-21.
-- **Last commit:** 2026-12-21, `T-026`–`T-032` (1.2, 1.3, 2.8, 8.7–8.10 new; 4.13, 4.14 rewritten) and ACF v2.5.0.
+  - `T-NNN` received (§6): `T-036` blocked (Google sign-in on the R8 build: no Google account on the A25; operator) · `T-004` blocked (items 3–4; 1, 2, 5 passed)
+  - `Q-NNN` sent (app §7): `Q-008` done, acknowledged 2026-12-21 · `S-NNN` sent (db §6): `S-008` done, acknowledged 2026-12-21.
+- **Last commit:** 2026-12-21, `T-025`, `T-033`–`T-035` (6.6–6.9 new; 6.5 history row fixed), `T-036` blocked.
 - **Repository:** branch `master`, first commit 2026-12-12 (framework + 9 scenarios + README); remote `origin` = github.com/Kal9941/appium-save-the-stickman (public; renamed from `appium-jogo-forca`).
 
 ---
@@ -77,21 +77,19 @@
   - (5) If allowed by the device: no network → "Sair" → offline notice, still signed in. If the sheet does not open or errors, report the Logcat line `Forca: google credential -> <Exception> (<type>)` (Android OAuth client/SHA-1 or test-user setup).
 - **Status:** blocked: items 3–4 (Google link, D-34) — need a Google test user on the device and a deterministic way to give a guest points (a guest earns points only by winning a random word; operator decision 2026-12-12: no non-deterministic win); operator chose to keep them manual for now; 2026-12-14: the operator will align the Google login setup with the app and then request the test. Items 1, 2, 5 passed on 2026-12-13 (APK `T-004_20261213-2108.apk`, SHA-256 checked; 4.5–4.8 new, `@wip`, green 2x isolated).
   - 2026-12-14: item 3 for a guest with 0 pts is covered by 4.11 (`T-008` item 4); items 3–4 with guest points (D-34) stay manual (operator, §3).
-- **ID:** `T-025`
-- **Date / origin:** 2026-12-18 · app D-54 screen scale (operator), version **0.7.5.1** (versionCode 19); APK `docs/apk/T-025_*.apk` (see `MANIFEST.md`). Carries `T-020`–`T-024`.
-- **What changed:** the whole UI is scaled to the screen (base 1220×2712 px at 520 dpi; smaller of width/height ratio, 80–130%); system font capped at 130%. On the A25 everything is proportionally a bit larger or smaller than before, with the same proportions; no tag or text change. Coordinate-based taps/swipes may need new numbers.
-- **Checked by the app session** on the operator's Xiaomi with `wm size`/`wm density` (720×1520@320, 1080×2400@420, 1080×1920@420, font 1.5; settings restored): Home/Game/Points keep their proportions; no Home scroll except ~10 px on 720×1520 and with the big font.
-- **Validate:** full regression on the A25 (layout-sensitive steps first).
-- **Status:** in triage (2026-12-18) — full regression approved by the operator and run on `T-026_20261218-1625.apk` (carries this one): 50/56 green. Left: 4.13 (phone in use / locked during the run) and 7.3–7.7 (radios scenarios need the phone on USB, refused over wifi adb by design). 2026-12-20 on USB: 4.13, 7.4–7.7 green; 7.3 waits for a re-run (system update dialog, see `T-026`).
-  - 2026-12-21: 7.3 green on `T-031_20261221-1808.apk` on the POCO (USB). Still left for this request: 7.3 on the A25 (its target phone).
-  - 2026-12-21 (operator): 7.3 on the A25 is for the **next session**: connect the A25 by USB and run only 7.3, then close this request.
-
-- **ID:** `T-033`
-- **Date / origin:** 2026-12-21 · app `R6-02`, version **0.9.1.2** (versionCode 27); APK `docs/apk/T-033_*.apk` (commit in `MANIFEST.md`).
-- **What changed:** only the release build (R8 shrinking, signing). The `devDebug` APK of this request has the same code as `T-032`, with the new version number.
-- **Suite impact:** none: no tag, text or behavior changed; `settings_text_version` shows 0.9.1.2. The app's session played one game (lost, points unchanged at 99) with the QA account signed in on the POCO.
-- **Validate:** light smoke only: 1.1, 2.1, 8.1.
-- **Status:** in triage (2026-12-21) — 1.1, 2.1, 8.1 once each on `T-033_20261221-2003.apk`; waiting for the POCO on USB and unlocked.
+- **ID:** `T-036`
+- **Date / origin:** 2026-12-21 · app `R6-02`, operator request: Google sign-in on the reduced build, the part left out of `T-035`. No new APK: `docs/apk/T-035_20261221-2216.apk` (0.9.1.2, versionCode 27, `devRelease`/R8).
+- **What changed:** nothing in the app or in tags. R8 may break Credential Manager or the ID token exchange only on this build.
+- **How to run:** pin `APK=T-035` (no file carries `T-036`, so `APK=T-036` finds nothing). The device needs a Google account with the first-time consent already given, as in 4.11.
+- **Suite impact:** none expected; the scenarios below exist. The cancel check reads `logcat`, not `files/forca.log`, so it does not depend on `run-as`.
+- **Validate:** (1) 4.11: guest with 0 points signs in with the device's Google account → "Conta conectada.", no Google button on Home, account shown in Settings.
+  - (2) 4.9 and 8.3: dismissing the Google sheet keeps the guest and logs `GetCredentialCancellationException … TYPE_USER_CANCELED`.
+  - (3) after (1), while still signed in: close and reopen the app without clearing data → the account is still connected (session read back on the reduced build). No scenario of yours was found for this with a Google account; a one-off check is enough.
+  - On failure, send the logcat line `Forca: google credential -> …` and any crash lines, and say whether the same scenario is green on `devDebug` (`APK=T-034`).
+  - Out of this request: Google link of a guest with points and the discard dialog (`T-004` items 3–4, D-34, manual), and Google sign-in on `prod` (`R6-01`). Do not delete the Google account from the app.
+- **Status:** blocked: the A25 has no Google account (`dumpsys account`: 0) — run on 2026-12-21 on `T-035_20261221-2216.apk`. Nothing points to R8: the app opened the Google flow and Google showed "add an account" instead of the account picker.
+  - 8.3 green (cancel logged as `TYPE_USER_CANCELED`, but dismissing the add-account screen, not the picker); 4.9 red (that screen did not close within 10 s of BACK); 4.11 red (no account row). Reopen check (3) not done: it needs 4.11.
+  - **Question to the operator:** add a Google test account to the A25 (first-time consent given), or connect the POCO, if it has one? Then re-run 4.9, 8.3, 4.11 and the reopen check.
 
 ## 8. Backlog item details
 
