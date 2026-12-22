@@ -5,6 +5,7 @@
 
 ## 1. Validations and increments
 > One line per event, most recent first: `- <YYYY-MM-DD> (<session>) · <scenario/identifiers> · request · result`.
+- 2026-12-22 (acf) · `.agents/`, `.github/` · operator request · ACF v2.8.0: merge policy `auto-on-green`, `main` only through squash PRs, commit messages checked on CI; folder renamed from `appium-jogo-forca` to `appium-save-the-stickman`, branch `master` to `main`.
 - 2026-12-22 (acf) · `.agents/` · operator request · ACF v2.7.0: `ask-destructive.js` no longer asks when nothing is lost (temporary folders, build output, local database reset, text); `[R-DESTRUCT]` and `[R-QUEUE]` adjusted; docs lint green.
 - 2026-12-21 (Testes) · `T-004` (app) · closed by the operator, passed partially: 1, 2, 5 green (4.5–4.8); 3–4 (D-34, guest with points) not tested by the suite, manual; archived from `ROADMAP.md` §6 after the app's Ack.
 - 2026-12-21 (Testes) · 4.9, 8.3, 4.11 · `T-036` (app) · passed 3/3 on the R8 build (`T-035_20261221-2216.apk`, POCO X7 Pro, wifi adb); one-off reopen check: Google session restored; archived from `ROADMAP.md` §6 after the app's Ack.

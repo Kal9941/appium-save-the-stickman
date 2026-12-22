@@ -1,9 +1,9 @@
-# AGENTS.md — Agent Operating Rules · appium-jogo-forca
+# AGENTS.md — Agent Operating Rules · appium-save-the-stickman
 
-> **Updated:** 2026-12-22 · **ACF template:** v2.7.0, QA profile, with the operating rules of `appium-prime-visita-3` adapted (operator's decision, 2026-12-11) · **Stable anchors:** `[R-*]` = rule, `[F-*]` = flow — cite the anchor, never "item N". · **Always-check list:** §0 `[R-CHECK]`.
+> **Updated:** 2026-12-22 · **ACF template:** v2.8.0, QA profile, with the operating rules of `appium-prime-visita-3` adapted (operator's decision, 2026-12-11) · **Stable anchors:** `[R-*]` = rule, `[F-*]` = flow — cite the anchor, never "item N". · **Always-check list:** §0 `[R-CHECK]`.
 > **One home per fact:** test-writing and discipline rules → this file · architecture, layers, scenario inventory and coverage matrix → `PROJECT_CONTEXT.md` · status, backlog, findings `A-NNN`, decisions and the `T-NNN` queue → `ROADMAP.md` · what already happened → `LOGS.md`.
 > **How to read:** hot up to `<!-- end-hot -->` (the `init-project-context` skill reads only that); the rest is cold, opened on demand through the **Map** below. Section numbering is preserved on both sides.
-> **Purpose:** end-to-end Appium suite of the Android hangman game (`app-jogo-forca`) against the real Supabase `dev` database (`bd-jogo-forca`). **This suite is who tests the app** (app `[R-APPIUMREQ]`). **Selector inventory:** `app-jogo-forca/.agents/PROJECT_CONTEXT.md` §10 (single source — never copy the table here). **Fixed test data:** `bd-jogo-forca/.agents/PROJECT_CONTEXT.md` §9.
+> **Purpose:** end-to-end Appium suite of the Android hangman game (`app-save-the-stickman`) against the real Supabase `dev` database (`db-save-the-stickman`). **This suite is who tests the app** (app `[R-APPIUMREQ]`). **Selector inventory:** `app-save-the-stickman/.agents/PROJECT_CONTEXT.md` §10 (single source — never copy the table here). **Fixed test data:** `db-save-the-stickman/.agents/PROJECT_CONTEXT.md` §9.
 
 ## Reading map (on demand)
 > **Hot** = everything above `<!-- end-hot -->`. **Cold** = sections below the marker, original numbering; open with `Grep '^## <no.>'`/`'^### <no.>'` → `Read` from that line to the next heading. The "Read when" column is the trigger: no trigger, no read.
@@ -40,7 +40,7 @@ Operational discipline checklist, valid for **every** turn, even when the reques
 | Any doubt, choice or confirmation that depends on the operator | `[R-ASK]`: always through the question tool (`AskUserQuestion`), objective options, the recommended one first with "(Recomendada)", last option free text; up to 4 per call; never ask what code, docs or disk answer. |
 | Reading or updating a request queue (here or in a sibling repository) | `[R-QUEUE]`: `Grep` the open statuses only (`Status:\*\* (open\|in triage\|in progress\|blocked)`), never read a whole queue; when you handle the closing result of a request **you** opened, add `- **Ack:** YYYY-MM-DD` to its block (never on `blocked`, which is still pending); a closed **and** acknowledged request in **this** repository's queue leaves `ROADMAP.md` and becomes 1 line in `LOGS.md` §1 |
 | Session start **and** whenever `request-monitor` warns about a `T-NNN` | `[R-APPREQ]` (§9), `[R-QUEUE]`: `Grep` the open items of `ROADMAP.md` §6 (`T-NNN` from the app). **Every `T-NNN` is handled on the spot**, without waiting for the operator: triage → route to the owning feature (`[R-ROUTE]`) → write/run the scenario → record the result in the block. |
-| Session start | `[R-REQSENT]`: re-read on disk (`Grep` by ID) the status of what **I** asked — `Q-NNN` in `app-jogo-forca/.agents/ROADMAP.md` §7 and `S-NNN` in `bd-jogo-forca/.agents/ROADMAP.md` §6; a `done` item means a scenario to re-run. Never from session memory. |
+| Session start | `[R-REQSENT]`: re-read on disk (`Grep` by ID) the status of what **I** asked — `Q-NNN` in `app-save-the-stickman/.agents/ROADMAP.md` §7 and `S-NNN` in `db-save-the-stickman/.agents/ROADMAP.md` §6; a `done` item means a scenario to re-run. Never from session memory. |
 | Reporting a test or gate run | `[R-RESULT]`: command + passed / failed / skipped / flaky / not run. Zero tests executed, or fewer than expected, is not a pass |
 | Changing, skipping or deleting an existing test | `[R-TESTGUARD]`: only when the requirement changed or the test itself is proven wrong (`[R-CAUSE]`); name the test and the reason in the summary. Never delete, loosen, skip or special-case one to go green; if test and spec conflict, stop and ask |
 | Before a destructive or irreversible operation (drop, `reset --hard`, force-push, bulk delete, resource destroy) | `[R-DESTRUCT]`: the operator's OK for that exact target, in **any** environment; look at what will be lost first. An OK for one target does not cover the next. No need to ask when nothing is lost: temporary folders, build output, throwaways this session created, a local database rebuilt from migrations and seed |
@@ -48,7 +48,7 @@ Operational discipline checklist, valid for **every** turn, even when the reques
 | Adding a dependency | `[R-DEPS]`: only if the current stack cannot do it; confirm the exact name in the official registry, pin it, commit the lockfile, name it in the summary |
 | Fixing a failure | `[R-DIAG]`: same presumed cause 2x or 3 attempts on the same scenario → stop and ask; `[R-CAUSE]`: separate app/db bug from test bug **before** "fixing"; `[R-DELTA]`: smallest delta. |
 | Operator asks for a **checklist**/status | `[R-CHECKLIST]` (§7.1): fixed format, re-reading the queues on disk first. |
-| Operator asks to **commit** (never commit otherwise, `[R-COMMITOK]`) | `[R-PUSH]`: commit **and `git push origin master`** in the same turn; only `master`, never branch/PR. No remote yet → say the push is pending. Only exception (operator, 2026-12-17): `gh-pages` carries the generated Allure report alone, pushed only by `npm run report:publish`, never code. |
+| Operator asks to **commit** (never commit otherwise, `[R-COMMITOK]`) | `[R-PUSH]`: commit on a branch, push, open the PR and merge by the policy of §6.3 in the same turn; never a commit straight on `main`. Only exception (operator, 2026-12-17): `gh-pages` carries the generated Allure report alone, pushed only by `npm run report:publish`, never code. |
 | Before **every** `git commit` | `[R-README]`: re-read the README "Status" section against `ROADMAP.md` §1–§2. |
 | Changed/created/renamed/removed a scenario, Page Object, step or support | `[R-SYNC]` in the **same turn**: `PROJECT_CONTEXT.md` (§6 inventory, counts) + `ROADMAP.md` (§1–§2) + `README.md`. |
 | Writing a comment, doc or commit | `[R-COMMENT]`: English (Gherkin in English; app texts asserted in pt-BR as shown); `[R-COMMIT]`: Conventional Commits in English, **no AI attribution**. |
@@ -84,7 +84,7 @@ Operational discipline checklist, valid for **every** turn, even when the reques
 | A test fails and then passes with no change | `[R-FLAKY]`: it is flaky, not passed: report it and find the cause (often the product). Never add a retry, wait or timeout as the fix; repeat only to measure |
 | Before coding or changing a selector | `[R-EVID]`: dump (`getPageSource()`)/real log first; `[R-SEL]`: confirm in the dump that the `resource-id` exists and is the one in the app's inventory §10. `[R-CRIT]`: assess the operator's suggestion before implementing. A locator changed after a failure points to the **same** element and purpose, confirmed on the real screen; self-healing tools obey `[R-TESTGUARD]`. |
 | Writing fixed data (account, word, nickname) | `[R-POM]` (`[R-DATA]`): always from `env.json`/`env.local.json` via `loadEnv()` or from the db's §9 list, never a literal in a step/page. Exception: intentionally invalid input in a named constant with a comment. |
-| **Any** app error (missing tag, crash, ANR, behavior different from the inventory) or db error (RPC error, wrong data) | `[R-FINDING]`: record it in `ROADMAP.md` §4 as `A-NNN` **at once**, with evidence (category, `page-source`, log line), and cite it in the turn summary. Then the request: app bug → `Q-NNN` in `app-jogo-forca/.agents/ROADMAP.md` §7; missing/wrong test data → `S-NNN` in `bd-jogo-forca/.agents/ROADMAP.md` §6 — opened **without asking** (pre-authorized). Never a loose `TODO`, never a sleep or positional selector to hide it. |
+| **Any** app error (missing tag, crash, ANR, behavior different from the inventory) or db error (RPC error, wrong data) | `[R-FINDING]`: record it in `ROADMAP.md` §4 as `A-NNN` **at once**, with evidence (category, `page-source`, log line), and cite it in the turn summary. Then the request: app bug → `Q-NNN` in `app-save-the-stickman/.agents/ROADMAP.md` §7; missing/wrong test data → `S-NNN` in `db-save-the-stickman/.agents/ROADMAP.md` §6 — opened **without asking** (pre-authorized). Never a loose `TODO`, never a sleep or positional selector to hide it. |
 | Writing scenarios / planning coverage | `[R-COVERAGE]`: **every app feature has a scenario** — screens, actions, error/empty/offline states, guest × logged-in, level rules, word of the day turn. The feature → scenario map lives in `PROJECT_CONTEXT.md` §8; a feature without a scenario shows as `pending` or `blocked`. |
 | Creating/changing a scenario | `[R-NAME]` (`<group>.<index>` in the `.feature` and the same in the `.steps.js`), `[R-POM]`, `[R-AFP]`, `[R-ONLY]` and the **2x isolated run** (`[R-RUN]`) **before** running the file. |
 | Closing a turn that touched tests | mandatory footer (§7.2): tree Feature → Scenario touched, active isolations, residual processes, commit-style summary (`[R-TOUCHED]`, `[R-WHO]`). |
@@ -199,7 +199,10 @@ Operational discipline checklist, valid for **every** turn, even when the reques
 
 ### 6.3 `pre-commit` (cold: read by the skill itself)
 - Flags: none. `env.json` only placeholders/paths; no secret in `.agents/`, README or `docs/`; `*.apk`, `env.local.json`, `tests/reports/` git-ignored.
-- Branch policy: `master` + `git push origin master` in the same turn (`[R-PUSH]`); no branch/PR. `gh-pages` = generated Allure report only, written by `npm run report:publish` (text-only, privacy gate), never by hand.
+- **Branches:** the main branch is `main` and changes only through a pull request. A large feature (several items or sessions) gets one feature branch that collects the work; everything else is a short branch and its PR at once. Names: `<type>/<short-name>`.
+- **Merge policy:** `auto-on-green` (operator, 2026-12-22): the agent merges when CI is green; a PR with no CI check waits for the operator.
+- **Merge:** squash, with the PR title as the commit title, and the branch is deleted. Never merge a red PR, one in conflict or one with a pending review or question.
+- `gh-pages` = generated Allure report only, written by `npm run report:publish` (text-only, privacy gate), never by hand.
 - Message: `[R-COMMIT]`. The app's session writes `ROADMAP.md` §6 (`T-NNN` blocks) and `docs/apk/MANIFEST.md`: additive lines that go into the commit too.
 - Blocking checks: docs lint green; `grep -rn "@wip\|@skip" tests/features` (own signed-off isolation removed, others untouched); `[R-README]` checked; `npm run inventory` run when a scenario changed.
 
@@ -236,7 +239,7 @@ Operational discipline checklist, valid for **every** turn, even when the reques
 - This suite has **no mocks**: it drives the real APK against the real `dev` database (`[R-REALAPI]`). Network loss is simulated on the emulator (airplane mode / `svc wifi disable`), never by stubbing. A need that seems to require a mock becomes an `S-NNN` (data) or a `Q-NNN` (testability hook in the app).
 
 ### 3.4 Test data `[R-DATA]`
-- Fixed words, categories and accounts live in the `dev` seed and are listed in `bd-jogo-forca/.agents/PROJECT_CONTEXT.md` §9 — read them there, never guess a word. Missing data → `S-NNN` (db §6). Credentials only in `env.local.json`.
+- Fixed words, categories and accounts live in the `dev` seed and are listed in `db-save-the-stickman/.agents/PROJECT_CONTEXT.md` §9 — read them there, never guess a word. Missing data → `S-NNN` (db §6). Credentials only in `env.local.json`.
 - A scenario that writes (games, points) uses a dedicated test account and never depends on another scenario's writes; ranking assertions use relative positions of test accounts, never absolute ranks.
 
 ### 3.5 Selectors and synchronization `[R-SEL]` / `[R-ID]`
@@ -276,15 +279,15 @@ Operational discipline checklist, valid for **every** turn, even when the reques
 | Label | Direction | File (`ROADMAP.md` of…) | Prefixes | Statuses watched |
 |---|---|---|---|---|
 | incoming | app → here | `.agents/ROADMAP.md` §6 | `T` | `open,in-triage,acked` |
-| results | here → app | `../app-jogo-forca/.agents/ROADMAP.md` §7 | `Q` | `done,refused` |
-| results | here → db | `../bd-jogo-forca/.agents/ROADMAP.md` §6 | `S` | `done,refused` |
-- Specs: `"incoming|.agents/ROADMAP.md|T|open,in-triage,acked" "results|../app-jogo-forca/.agents/ROADMAP.md|Q|done,refused" "results|../bd-jogo-forca/.agents/ROADMAP.md|S|done,refused"`.
+| results | here → app | `../app-save-the-stickman/.agents/ROADMAP.md` §7 | `Q` | `done,refused` |
+| results | here → db | `../db-save-the-stickman/.agents/ROADMAP.md` §6 | `S` | `done,refused` |
+- Specs: `"incoming|.agents/ROADMAP.md|T|open,in-triage,acked" "results|../app-save-the-stickman/.agents/ROADMAP.md|Q|done,refused" "results|../db-save-the-stickman/.agents/ROADMAP.md|S|done,refused"`.
 - Handled on its own: **every `T-NNN`** (`[R-APPREQ]`): `in triage` → the APK exists in `docs/apk/` (else `blocked: no APK for T-NNN`) → route to the owning feature (`[R-ROUTE]`) → write/adjust the scenario `@wip` → run 2x isolated against the real app and db → `passed on … (scenario N.M, APK …)` or `failed: A-NNN` (finding in §4 + `Q-NNN` to the app, or `S-NNN` to the db for data). A `Q`/`S` answered `done` → re-run the scenario that motivated it and close the `A-NNN` when it passes.
 - Always asks the operator: a product decision, the operator's sign-off, or a `refused` `Q`/`S` that changes coverage.
 - The emulator and port 4723 are a single resource (`[R-MULTI]`); never remove someone else's isolation.
 
 ## 7. Public README standard `[R-README]`
-- Same standard as the other repositories of Kal9941 (`playwright-e2e-portfolio/.agents/AGENTS.md` §7 is the reference): title, badges, summary line `> **<N> tests**`, fixed section order, author block, license line. Status section checked before every commit (§0).
+- Same standard as the other repositories of Kal9941 (`playwright-e2e-suite/.agents/AGENTS.md` §7 is the reference): title, badges, summary line `> **<N> tests**`, fixed section order, author block, license line. Status section checked before every commit (§0).
 
 ### 7.1 Status board `[R-CHECKLIST]`
 One monospaced code block, read on the spot: `BACKLOG` (`ROADMAP.md` §2) · `REQUESTS FROM THE APP (T)` (§6) · `FINDINGS (A)` (§4) · `REQUESTS TO THE APP (Q)` (status from app §7) · `REQUESTS TO THE DB (S)` (status from db §6) · `REPOSITORY`. Two columns `✅ DONE` / `⏳ PENDING`; request blocks with one `✅` and one `⏳` line, items `ID name` separated by ` · `; title `CHECKLIST · YYYY-MM-DD`; fits one screen.

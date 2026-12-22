@@ -95,7 +95,7 @@ const apkUsed = (() => {
   return file && existsSync(file) ? JSON.parse(readFileSync(file, 'utf-8')) : null
 })()
 const environment = {
-  App: 'app-jogo-forca (Android, Jetpack Compose)',
+  App: 'app-save-the-stickman (Android, Jetpack Compose)',
   Database: 'Supabase dev (real, no mocks)',
   'APK under test': apkUsed ? `${apkUsed.name} (versionName ${apkUsed.versionName})` : 'see apk-used.json of the run',
   Stack: 'WebdriverIO + Cucumber, Appium UiAutomator2',

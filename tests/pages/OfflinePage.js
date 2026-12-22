@@ -1,4 +1,4 @@
-// Offline screen (route `OfflineRoute`). Tags: app-jogo-forca/.agents/PROJECT_CONTEXT.md §10.3.
+// Offline screen (route `OfflineRoute`). Tags: app-save-the-stickman/.agents/PROJECT_CONTEXT.md §10.3.
 import { BasePage } from './BasePage.js'
 
 export const OFFLINE = {

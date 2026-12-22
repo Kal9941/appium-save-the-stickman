@@ -1,4 +1,4 @@
-// Home screen (route `HomeRoute`, start destination). Tags: app-jogo-forca/.agents/PROJECT_CONTEXT.md §10.1.
+// Home screen (route `HomeRoute`, start destination). Tags: app-save-the-stickman/.agents/PROJECT_CONTEXT.md §10.1.
 import { BasePage } from './BasePage.js'
 
 export const HOME = {

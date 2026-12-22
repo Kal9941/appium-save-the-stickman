@@ -1,5 +1,5 @@
 // Email screen (route `EmailRoute(tab)`, from `login_button_email` / `settings_button_email`; app R5-03,
-// `T-018`). Tags: app-jogo-forca/.agents/PROJECT_CONTEXT.md §10.13.
+// `T-018`). Tags: app-save-the-stickman/.agents/PROJECT_CONTEXT.md §10.13.
 import { BasePage } from './BasePage.js'
 
 export const EMAIL = {
