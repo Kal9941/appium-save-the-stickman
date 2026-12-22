@@ -1,12 +1,12 @@
 # AGENTS.md — Agent Operating Rules · appium-save-the-stickman
 
-> **Updated:** 2026-12-22 · **ACF template:** v2.8.0, QA profile, with the operating rules of `appium-prime-visita-3` adapted (operator's decision, 2026-12-11) · **Stable anchors:** `[R-*]` = rule, `[F-*]` = flow — cite the anchor, never "item N". · **Always-check list:** §0 `[R-CHECK]`.
+> **Updated:** 2026-12-22 · **ACF template:** v2.9.0, QA profile, with the operating rules of `appium-prime-visita-3` adapted (operator's decision, 2026-12-11) · **Stable anchors:** `[R-*]` = rule, `[F-*]` = flow — cite the anchor, never "item N". · **Always-check list:** §0 `[R-CHECK]`.
 > **One home per fact:** test-writing and discipline rules → this file · architecture, layers, scenario inventory and coverage matrix → `PROJECT_CONTEXT.md` · status, backlog, findings `A-NNN`, decisions and the `T-NNN` queue → `ROADMAP.md` · what already happened → `LOGS.md`.
 > **How to read:** hot up to `<!-- end-hot -->` (the `init-project-context` skill reads only that); the rest is cold, opened on demand through the **Map** below. Section numbering is preserved on both sides.
 > **Purpose:** end-to-end Appium suite of the Android hangman game (`app-save-the-stickman`) against the real Supabase `dev` database (`db-save-the-stickman`). **This suite is who tests the app** (app `[R-APPIUMREQ]`). **Selector inventory:** `app-save-the-stickman/.agents/PROJECT_CONTEXT.md` §10 (single source — never copy the table here). **Fixed test data:** `db-save-the-stickman/.agents/PROJECT_CONTEXT.md` §9.
 
 ## Reading map (on demand)
-> **Hot** = everything above `<!-- end-hot -->`. **Cold** = sections below the marker, original numbering; open with `Grep '^## <no.>'`/`'^### <no.>'` → `Read` from that line to the next heading. The "Read when" column is the trigger: no trigger, no read.
+> **Hot** = everything above `<!-- end-hot -->`. **Cold** = sections below the marker, original numbering; open with `Grep '^#+ <no.>'` → `Read` from that line to the next heading. The "Read when" column is the trigger: no trigger, no read.
 
 | Section (cold) | What it answers | Read when |
 |---|---|---|
@@ -17,7 +17,11 @@
 | §3.4 `[R-DATA]` | test data: fixed words and accounts from the db, how to request more (`S-NNN`) | scenario that depends on a specific word, level or account |
 | §3.5 `[R-SEL]`/`[R-ID]` | selector hierarchy, assertion by id, keyboard, lists, state buttons | before choosing a selector or writing an assertion; `NoSuchElement`, "not visible" |
 | §3.6 `[R-AFP]` | assertions that pass without proving anything | writing or reviewing an assertion |
+| §4.x `[R-UI]` | how the game screen and the QA login really behave (what the dump shows, waits after a QA launch) | before a scenario or selector of the game screen; any scenario that logs in or uses `qa_*` |
+| §5 `[R-ERR]` | per-session reports, `errorHandler` categories, evidence files | reading a failure; adding an error category; changing a reporter |
+| §7 `[R-README]` | public README standard | before editing `README.md`; a test count, tool version or CI change |
 | §7.1 `[R-CHECKLIST]` | fixed status board format | "checklist", "status", "what is left" |
+| §7.2 `[R-TOUCHED]` | turn footer format | closing a turn that touched tests |
 | §9 Integration with the app and the db `[R-REALAPI]`/`[R-APK]` | real `dev` database, immutable APK, dedicated emulator, clock | before a scenario that writes; installing an APK; recording a `T-NNN` result; changing emulator clock/network |
 | §10 Pitfalls already paid | emulator/AVD, `adb`, Compose, Gboard lessons (inherited) | environment/emulator/`adb` failure; before touching app lifecycle helpers |
 | §12 Editing docs by tool `[R-EDIT]` | UTF-8/LF, mojibake, PowerShell pitfalls | editing `.agents/*.md`, `README.md` or `docs/*.md` by script |
@@ -66,7 +70,7 @@ Operational discipline checklist, valid for **every** turn, even when the reques
 - A new operational rule is born in §0 with a new stable `[R-XXX]` anchor; its detail lives only in the owning section.
 - New lesson = 1 line (symptom → cause → rule), dated `YYYY-MM-DD`; history in ≤ 3 lines in `LOGS.md` §2. A superseded rule is rewritten in place.
 - Volatile state (isolation, signed off, waiting) only in a tag/log, never in a feature description.
-- **Hot × cold:** marker `<!-- end-hot -->`; a lesson goes to the cold section of its topic; backlog item = 1 row in `ROADMAP.md` §2 + body in §8; history in `LOGS.md`.
+- **Hot × cold:** marker `<!-- end-hot -->`; a lesson goes to the cold section of its topic; backlog item = 1 row in `ROADMAP.md` §2 + body in §8; history in `LOGS.md`. Every numbered cold section has its row in the Map, with a "Read when": write or delete both together.
 - `node .agents/lint-agents.js` (called by `pre-commit`) must be green.
 - **Profiles (ACF 2.2.0):** §0 holds the rules of every turn; the `<!-- QA -->` blocks (§0.2, §3.3–§3.6) are for test suites, the `<!-- DEV -->` blocks (§0.3, §3.7) for code that ships. This project is QA.
 - **`LOGS.md`:** §1 = one dated line per event (validation, sign-off, closed request, fix or rule change outside the backlog); §2 = only delivered backlog items, ≤ 3 lines each; §3 = undated or pre-ACF history. Newest first; the lint checks dates, order, size and that a delivered item left the backlog table.
