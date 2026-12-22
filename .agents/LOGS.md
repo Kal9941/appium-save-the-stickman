@@ -5,6 +5,7 @@
 
 ## 1. Validations and increments
 > One line per event, most recent first: `- <YYYY-MM-DD> (<session>) · <scenario/identifiers> · request · result`.
+- 2026-12-21 (acf) · `.agents/` · operator request · ACF v2.5.0: linter and skills from the templates, new `[R-FRESH]`; docs lint green.
 - 2026-12-21 (Testes) · 2.8, 8.9, 8.10 · operator "aprovados" · signed off; `@wip` removed.
 - 2026-12-21 (Testes) · `T-032` (app) · passed: late 401 ignored, 8.9 3/3, 6.1 3/3, 2.8 2/3 (network, test fixed, then 2/2), 4.1; archived from `ROADMAP.md` §6 after the app's Ack.
 - 2026-12-21 (Testes) · `T-031` (app) · passed: account/data deletion, 8.7–8.10, regression 4.1, 4.13, 4.14, 8.1–8.6; guest with points not covered (0 pts used); archived from `ROADMAP.md` §6 after the app's Ack.

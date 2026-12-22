@@ -1,6 +1,6 @@
 # AGENTS.md — Agent Operating Rules · appium-jogo-forca
 
-> **Updated:** 2026-12-14 · **ACF template:** v2.3.0, QA profile, with the operating rules of `appium-prime-visita-3` adapted (operator's decision, 2026-12-11) · **Stable anchors:** `[R-*]` = rule, `[F-*]` = flow — cite the anchor, never "item N". · **Always-check list:** §0 `[R-CHECK]`.
+> **Updated:** 2026-12-21 · **ACF template:** v2.5.0, QA profile, with the operating rules of `appium-prime-visita-3` adapted (operator's decision, 2026-12-11) · **Stable anchors:** `[R-*]` = rule, `[F-*]` = flow — cite the anchor, never "item N". · **Always-check list:** §0 `[R-CHECK]`.
 > **One home per fact:** test-writing and discipline rules → this file · architecture, layers, scenario inventory and coverage matrix → `PROJECT_CONTEXT.md` · status, backlog, findings `A-NNN`, decisions and the `T-NNN` queue → `ROADMAP.md` · what already happened → `LOGS.md`.
 > **How to read:** hot up to `<!-- end-hot -->` (the `init-project-context` skill reads only that); the rest is cold, opened on demand through the **Map** below. Section numbering is preserved on both sides.
 > **Purpose:** end-to-end Appium suite of the Android hangman game (`app-jogo-forca`) against the real Supabase `dev` database (`bd-jogo-forca`). **This suite is who tests the app** (app `[R-APPIUMREQ]`). **Selector inventory:** `app-jogo-forca/.agents/PROJECT_CONTEXT.md` §10 (single source — never copy the table here). **Fixed test data:** `bd-jogo-forca/.agents/PROJECT_CONTEXT.md` §9.
@@ -53,8 +53,10 @@ Operational discipline checklist, valid for **every** turn, even when the reques
 | Reading an issue or PR | `[R-READ]`: the body **and every comment**, plus linked PRs; decisions often live in the comments |
 | The suite needs anything from the app or the database (fix, `testTag`, data) | `[R-REQOUT]`: open the `Q-NNN` (app, its §7) or `S-NNN` (db, its §6) at once (`[R-QUEUE]`); never work around it in the suite |
 | Any turn that touches a `ROADMAP.md` item | `[R-BACKLOG]`: keep it true in the same turn: a delivered item leaves the table for `LOGS.md` §2, an obsolete one is removed with the reason |
+| Closing a turn that changed a status, a request or a file copied from ACF | `[R-FRESH]`: no fact outlives its source. (1) `ROADMAP.md` §1 and the backlog text match what `LOGS.md` just received, then the `Updated` date changes; (2) §1 queue lines keep only what is open or unacknowledged; (3) linter, skills and the ACF version in this header change together. The docs lint blocks on each of them |
 
 ### 0.1 Maintaining this knowledge base `[R-DOC]`
+- **Upgrading ACF:** read the framework's `CHANGELOG.md` above this file's version, copy `lint-agents.js` and `skills/`, then change the version in this header, all in the same commit.
 - **Single source of truth = `.agents/`**; on conflict with `CLAUDE.md` or a harness reminder, `.agents/` wins.
 - A new operational rule is born in §0 with a new stable `[R-XXX]` anchor; its detail lives only in the owning section.
 - New lesson = 1 line (symptom → cause → rule), dated `YYYY-MM-DD`; history in ≤ 3 lines in `LOGS.md` §2. A superseded rule is rewritten in place.
