@@ -7,7 +7,7 @@
 - **67 scenarios** (1.1–1.3 · 2.1–2.8 · 3.1–3.2 · 4.1–4.17 · 5.1–5.11 · 6.1–6.9 · 7.1–7.7 · 8.1–8.10) — same source as `PROJECT_CONTEXT.md` §1. Active `@wip`/`@skip`: none; all 67 signed off.
 - **Device for now (operator, 2026-12-12):** the operator's phone over **USB** (`DEVICE_UDID=<usb-serial>`), installing the `T-NNN` APK from `docs/apk/` (`[R-APK]`), until the AVD (`P0-02`) exists.
 - **Queues** (open or unacknowledged only; closed requests in `LOGS.md` §1):
-  - `T-NNN` received (§6): `T-004` passed partially 2026-12-21 (closed by the operator; items 3–4 manual; waiting for the app's Ack)
+  - `T-NNN` received (§6): none open
   - `Q-NNN` sent (app §7): `Q-008` done, acknowledged 2026-12-21 · `S-NNN` sent (db §6): `S-008` done, acknowledged 2026-12-21.
 - **Last commit:** 2026-12-21, `T-036` (Google sign-in on the R8 build); before it `86a2ed7`, `T-025`, `T-033`–`T-035` (6.6–6.9 new).
 - **Repository:** branch `master`, first commit 2026-12-12 (framework + 9 scenarios + README); remote `origin` = github.com/Kal9941/appium-save-the-stickman (public; renamed from `appium-jogo-forca`).
@@ -61,25 +61,8 @@
 > - **Status (this session):** `open` → `in triage` → `running` → `passed on YYYY-MM-DD (scenario N.M, APK …)` | `failed: A-NNN` | `blocked: reason`.
 
 ### Requests
-- **ID:** `T-004`
-- **Date / origin:** 2026-12-13 · app R2 plan 1 Task 3 (D-05/D-19/D-34, `[R-APKUPDATE]`), commit `24fa810`
-- **What changed:** Google sign-in and account UI.
-  - Guest Home: `home_button_google` "Entrar com Google" (after the first load; `home_button_google_loading` while busy) → Credential Manager "Sign in with Google" sheet (system UI, `com.google.android.gms`).
-  - Signed-in Home: `home_text_account` "Jogando com sua conta Google" replaces `home_text_guest`, no Google button.
-  - D-34 dialog `account_dialog` (`account_text_title`, `account_text_body` "…descarta o progresso deste convidado (N pts)…", `account_button_confirm` "Entrar e descartar", `account_button_cancel` "Cancelar", stacked).
-  - Points when signed in (QA or Google): `points_card_account`, `points_image_account`, `points_text_account_name` "Sua conta", `points_text_account_state` "Conta Google conectada", `points_button_logout` "Sair da conta" → `logout_dialog` (`logout_button_confirm` "Sair", `logout_button_cancel` "Ficar").
-  - Tags in `app-jogo-forca/.agents/PROJECT_CONTEXT.md` §10.1, §10.2, §10.8.
-  - No tag renamed.
-  - APK: `docs/apk/` (see `MANIFEST.md`).
-- **Validate:** (1) QA login (`T-003` extras) → Home `home_text_account`, no `home_button_google`; Points shows the account card and `points_button_logout`.
-  - (2) `points_button_logout` → `logout_dialog`; "Ficar" keeps the account; "Sair" → Home as a fresh guest (`home_text_guest`, `home_button_google`, 0 pts) + notice "Você saiu da conta.".
-  - (3) Google link: guest with points (play one word) → `home_button_google` → pick the device's Google account in the system sheet (the account must be a test user of the app's OAuth consent screen) → notice "Conta conectada.", same points, `home_text_account`.
-  - (4) D-34: sign out → as the new guest play one word → `home_button_google` with the same Google account → `account_dialog` with the guest's points in the body; `account_button_cancel` keeps the guest; repeat → `account_button_confirm` → the Google account's points return.
-  - (5) If allowed by the device: no network → "Sair" → offline notice, still signed in. If the sheet does not open or errors, report the Logcat line `Forca: google credential -> <Exception> (<type>)` (Android OAuth client/SHA-1 or test-user setup).
-- **Status:** passed partially on 2026-12-21 (closed by the operator) — items 1, 2, 5 passed on 2026-12-13 (4.5–4.8, APK `T-004_20261213-2108.apk`). Items 3–4 with guest points (Google link and discard dialog, D-34) **not tested by the suite**: manual, operator's decision; a new `T-NNN` if they are to be automated.
-  - Before: blocked: items 3–4 (Google link, D-34) — need a Google test user on the device and a deterministic way to give a guest points (a guest earns points only by winning a random word; operator decision 2026-12-12: no non-deterministic win); operator chose to keep them manual for now; 2026-12-14: the operator will align the Google login setup with the app and then request the test. Items 1, 2, 5 passed on 2026-12-13 (APK `T-004_20261213-2108.apk`, SHA-256 checked; 4.5–4.8 new, `@wip`, green 2x isolated).
-  - 2026-12-14: item 3 for a guest with 0 pts is covered by 4.11 (`T-008` item 4); items 3–4 with guest points (D-34) stay manual (operator, §3).
-- **Ack:** 2026-12-21
+(none open)
+
 ## 8. Backlog item details
 
 #### P0-01 Framework bootstrap
