@@ -1,5 +1,5 @@
 // Nickname dialog (from Settings, the Home footer or Ranking). Tags:
-// app-jogo-forca/.agents/PROJECT_CONTEXT.md §10.10 (T-007).
+// app-save-the-stickman/.agents/PROJECT_CONTEXT.md §10.10 (T-007).
 import { BasePage } from './BasePage.js'
 
 export const NICKNAME = {

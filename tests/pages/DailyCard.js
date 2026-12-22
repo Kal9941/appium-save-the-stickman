@@ -1,5 +1,5 @@
 // Word-of-the-day card on Home (R2 plan 3, `T-009`). One clickable node whose children keep their tags
-// (dump 2026-12-14). Tags: app-jogo-forca/.agents/PROJECT_CONTEXT.md §10.1.
+// (dump 2026-12-14). Tags: app-save-the-stickman/.agents/PROJECT_CONTEXT.md §10.1.
 import { BasePage } from './BasePage.js'
 
 export const DAILY = {

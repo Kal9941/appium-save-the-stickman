@@ -1,4 +1,4 @@
-# PROJECT_CONTEXT.md — Master Architecture and Domain Context · appium-jogo-forca
+# PROJECT_CONTEXT.md — Master Architecture and Domain Context · appium-save-the-stickman
 
 > **Updated:** 2026-12-21 · Working rules: `AGENTS.md` · Status, backlog, findings and the `T-NNN` queue: `ROADMAP.md` · History: `LOGS.md`.
 > **How to read:** hot up to `<!-- end-hot -->` (§1–§5) plus §6.0 `[HOT]`; the rest is cold, opened on demand through the **Map** below. Numbering preserved.
@@ -15,7 +15,7 @@
 ---
 
 ## 1. Overview and Canonical Count
-End-to-end Appium suite of the Android hangman game `app-jogo-forca`, against the real Supabase `dev` database `bd-jogo-forca`. This suite is who tests the app (app `[R-APPIUMREQ]`): the app requests validations with `T-NNN`; the suite reports findings (`A-NNN`) and requests fixes from the app (`Q-NNN`) and test data from the db (`S-NNN`).
+End-to-end Appium suite of the Android hangman game `app-save-the-stickman`, against the real Supabase `dev` database `db-save-the-stickman`. This suite is who tests the app (app `[R-APPIUMREQ]`): the app requests validations with `T-NNN`; the suite reports findings (`A-NNN`) and requests fixes from the app (`Q-NNN`) and test data from the db (`S-NNN`).
 
 | Feature | Scenarios | Scope | Notes |
 |---|---|---|---|
@@ -38,7 +38,7 @@ End-to-end Appium suite of the Android hangman game `app-jogo-forca`, against th
 
 ## 3. Directory Structure
 ```text
-appium-jogo-forca/
+appium-save-the-stickman/
 ├── .agents/          ACF memory + generic skills + lint
 ├── .agents/skills/request-monitor/  ACF queue watch (§6.4 of AGENTS.md)
 ├── docs/apk/         APKs deposited by the app's session (+ MANIFEST.md, one block per APK with its SHA-256, written by the app's publish-apk.sh); .apk not in git
@@ -65,7 +65,7 @@ appium-jogo-forca/
 ---
 
 ## 5. Architecture
-- Layers: feature (Gherkin, English) → steps (assertions) → Page Objects (selector + action by `resource-id`) → `services/` (read-only db checks) → support (`errorHandler`, app lifecycle reset, first-run dialogs, `loadEnv`). Selectors from the app's inventory (`app-jogo-forca/.agents/PROJECT_CONTEXT.md` §10); fixed data from the db's §9.
+- Layers: feature (Gherkin, English) → steps (assertions) → Page Objects (selector + action by `resource-id`) → `services/` (read-only db checks) → support (`errorHandler`, app lifecycle reset, first-run dialogs, `loadEnv`). Selectors from the app's inventory (`app-save-the-stickman/.agents/PROJECT_CONTEXT.md` §10); fixed data from the db's §9.
 
 ---
 

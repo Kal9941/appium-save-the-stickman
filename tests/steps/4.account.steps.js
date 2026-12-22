@@ -17,7 +17,7 @@ const game = () => new GamePage(driver)
 
 // Intentionally invalid input (`[R-POM]` exception): never the real QA password.
 const WRONG_PASSWORD = 'wrong-password-for-qa-test'
-// Fixed test data from the db (`bd-jogo-forca/.agents/PROJECT_CONTEXT.md` §9, S-001): the QA list starts
+// Fixed test data from the db (`db-save-the-stickman/.agents/PROJECT_CONTEXT.md` §9, S-001): the QA list starts
 // with `BALÃO` in the `Teste QA` category.
 const QA_CATEGORY = 'Teste QA'
 const QA_FIRST_WORD_LENGTH = 5

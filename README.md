@@ -7,7 +7,7 @@
 ![Supabase](https://img.shields.io/badge/Backend-real%20Supabase%20dev-3FCF8E?style=for-the-badge&logo=supabase&logoColor=white)
 [![AI Governance](https://img.shields.io/badge/AI%20Governance-ACF-blueviolet?style=for-the-badge)](#-ai-agent-governance-agents)
 [![Allure Report](https://img.shields.io/badge/Allure-live%20report-FF7F00?style=for-the-badge&logo=qameta&logoColor=white)](https://kal9941.github.io/appium-save-the-stickman/)
-[![CI](https://img.shields.io/github/actions/workflow/status/Kal9941/appium-save-the-stickman/ci.yml?branch=master&style=for-the-badge&label=CI)](https://github.com/Kal9941/appium-save-the-stickman/actions/workflows/ci.yml)
+[![CI](https://img.shields.io/github/actions/workflow/status/Kal9941/appium-save-the-stickman/ci.yml?branch=main&style=for-the-badge&label=CI)](https://github.com/Kal9941/appium-save-the-stickman/actions/workflows/ci.yml)
 
 > **67 tests** · Android (UiAutomator2) · *Salve o Boneco*, a Kotlin + Jetpack Compose hangman game, driven end to end against its real Supabase `dev` database with no mocks — every expected text is computed from the live config tables at run time.
 >
@@ -145,7 +145,7 @@ Drop the build under test in `docs/apk/` as `T-NNN_YYYYMMDD-HHmm.apk` with its S
 
 ## 🔄 CI/CD
 
-The suite needs an Android device and the live `dev` database, so the scenarios run locally on a dedicated emulator or a USB device, and the last full run is the [published Allure report](https://kal9941.github.io/appium-save-the-stickman/). [GitHub Actions](.github/workflows/ci.yml) checks everything that does not need a device on every push to `master` and every pull request: `npm ci` from the lockfile, a Cucumber dry-run that fails on any undefined or ambiguous step, `node --check` on every script and the `.agents` docs lint. A hosted emulator job is on the roadmap.
+The suite needs an Android device and the live `dev` database, so the scenarios run locally on a dedicated emulator or a USB device, and the last full run is the [published Allure report](https://kal9941.github.io/appium-save-the-stickman/). [GitHub Actions](.github/workflows/ci.yml) checks everything that does not need a device on every push to `main` and every pull request: `npm ci` from the lockfile, a Cucumber dry-run that fails on any undefined or ambiguous step, `node --check` on every script and the `.agents` docs lint. A hosted emulator job is on the roadmap.
 
 ---
 

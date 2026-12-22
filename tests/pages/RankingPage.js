@@ -1,5 +1,5 @@
 // Ranking screen (route `RankingRoute(tab)`) and the guest login dialog. Tags:
-// app-jogo-forca/.agents/PROJECT_CONTEXT.md §10.11, §10.12 (T-007).
+// app-save-the-stickman/.agents/PROJECT_CONTEXT.md §10.11, §10.12 (T-007).
 import { BasePage } from './BasePage.js'
 
 export const RANKING = {

@@ -1,5 +1,5 @@
 // Settings screen (route `SettingsRoute`, from `home_button_settings`). Tags:
-// app-jogo-forca/.agents/PROJECT_CONTEXT.md §10.9 (T-005).
+// app-save-the-stickman/.agents/PROJECT_CONTEXT.md §10.9 (T-005).
 import { BasePage } from './BasePage.js'
 
 export const SETTINGS = {

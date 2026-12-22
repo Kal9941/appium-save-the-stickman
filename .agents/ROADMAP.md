@@ -1,4 +1,4 @@
-# ROADMAP.md — Status, Backlog, Findings and the T Queue · appium-jogo-forca
+# ROADMAP.md — Status, Backlog, Findings and the T Queue · appium-save-the-stickman
 
 > **Updated:** 2026-12-22 · **How to read:** hot up to `<!-- end-hot -->` — §1 status, §2 backlog table, §3 operator decisions, §4 open findings. Cold: §6 `T-NNN` queue (from the app), §8 item bodies. History: `LOGS.md`.
 
@@ -10,7 +10,7 @@
   - `T-NNN` received (§6): none open
   - `Q-NNN` sent (app §7): `Q-008` done, acknowledged 2026-12-21 · `S-NNN` sent (db §6): `S-008` done, acknowledged 2026-12-21.
 - **Last commit:** 2026-12-21, `T-036` (Google sign-in on the R8 build); before it `86a2ed7`, `T-025`, `T-033`–`T-035` (6.6–6.9 new).
-- **Repository:** branch `master`, first commit 2026-12-12 (framework + 9 scenarios + README); remote `origin` = github.com/Kal9941/appium-save-the-stickman (public; renamed from `appium-jogo-forca`).
+- **Repository:** branch `main`, first commit 2026-12-12 (framework + 9 scenarios + README); remote `origin` = github.com/Kal9941/appium-save-the-stickman (public; renamed from `appium-jogo-forca`).
 
 ---
 
@@ -36,7 +36,7 @@
 - 2026-12-13: `[R-SCOPE]` — test only what the app (`T-NNN`) or the operator requests; regression (whole suite) only with the operator's express approval.
 - 2026-12-12: after `Q-001` was refused, wait for the app's R2-01 (`P-06` email test login) for the known-word scenarios (win, score, level up, accents); no workaround, no non-deterministic win scenario.
 - 2026-12-12: test only what the app already delivered (R1); run on the operator's phone over USB until the AVD exists.
-- 2026-12-11: stack WebdriverIO + Cucumber (JS); English docs/commits without AI attribution; `master` + push on commit; queues `T` (received), `Q` (to the app), `S` (to the db); no mocks.
+- 2026-12-11: stack WebdriverIO + Cucumber (JS); English docs/commits without AI attribution; `main` through PRs (since 2026-12-22); queues `T` (received), `Q` (to the app), `S` (to the db); no mocks.
 
 ---
 
@@ -51,12 +51,12 @@
 # On-demand sections (cold) — original numbering preserved
 
 ## 6. Queue of test requests from the app (`T-NNN`) — open entry for the app's session
-> **Purpose:** the only place where the `app-jogo-forca` session asks this suite for a **test** — "I changed X, validate it". The app checks only what the build proves and opens a `T-NNN` here for anything that needs live validation, with the APK in `docs/apk/` (`AGENTS.md` `[R-APK]`).
+> **Purpose:** the only place where the `app-save-the-stickman` session asks this suite for a **test** — "I changed X, validate it". The app checks only what the build proves and opens a `T-NNN` here for anything that needs live validation, with the APK in `docs/apk/` (`AGENTS.md` `[R-APK]`).
 > **Who writes here:** the app's session opens the item; this session triages and writes status/result; a closed item leaves after the app's `Ack` (`AGENTS.md` `[R-QUEUE]`) and becomes 1 line in `LOGS.md` §1.
 > **Format (one block per item):**
 > - **ID:** `T-NNN` sequential, never reused.
 > - **Date / origin:** `YYYY-MM-DD`, the `Q-NNN`/commit of the app that motivated it.
-> - **What changed:** one line (screen, RPC, new/renamed tag — inventory in `app-jogo-forca/.agents/PROJECT_CONTEXT.md` §10).
+> - **What changed:** one line (screen, RPC, new/renamed tag — inventory in `app-save-the-stickman/.agents/PROJECT_CONTEXT.md` §10).
 > - **Validate:** expected behavior — existing scenario to run (`<group>.<index>`) or new scenario to create.
 > - **Status (this session):** `open` → `in triage` → `running` → `passed on YYYY-MM-DD (scenario N.M, APK …)` | `failed: A-NNN` | `blocked: reason`.
 
@@ -73,7 +73,7 @@
 - `-timezone America/Sao_Paulo -dns-server 8.8.8.8,1.1.1.1`; the app's session never installs here.
 
 #### P0-03 Test data request
-- Open `S-NNN` in `bd-jogo-forca/.agents/ROADMAP.md` §6 once the db has the `words` table: fixed words per difficulty/category (with accents, hyphen, space), test accounts (guest and Google-linked strategy, app `P-06`).
+- Open `S-NNN` in `db-save-the-stickman/.agents/ROADMAP.md` §6 once the db has the `words` table: fixed words per difficulty/category (with accents, hyphen, space), test accounts (guest and Google-linked strategy, app `P-06`).
 
 #### P1-01 R1 coverage
 - Game: correct/wrong letter, accented reveal (C → Ç), 5 errors → loss, hints cost, category visible, resume after app kill; points and level thresholds.

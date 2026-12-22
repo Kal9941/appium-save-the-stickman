@@ -1,4 +1,4 @@
-// Points and levels screen (route `PointsRoute`). Tags: app-jogo-forca/.agents/PROJECT_CONTEXT.md §10.2.
+// Points and levels screen (route `PointsRoute`). Tags: app-save-the-stickman/.agents/PROJECT_CONTEXT.md §10.2.
 import { BasePage } from './BasePage.js'
 
 export const POINTS = {

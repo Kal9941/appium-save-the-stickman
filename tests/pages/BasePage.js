@@ -1,5 +1,5 @@
 // Base Page Object — selector + action only; never HTTP, mocks or assertions (AGENTS.md `R-POM`).
-// Tag inventory per screen: app-jogo-forca/.agents/PROJECT_CONTEXT.md §10 (single source).
+// Tag inventory per screen: app-save-the-stickman/.agents/PROJECT_CONTEXT.md §10 (single source).
 // Ported from appium-prime-visita-3/tests/pages/BasePage.js.
 export class BasePage {
   constructor(driver) {

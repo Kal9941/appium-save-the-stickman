@@ -1,5 +1,5 @@
 // Update required screen (no route: replaces the navigation while the installed version is below the server's
-// minimum). Tags: app-jogo-forca/.agents/PROJECT_CONTEXT.md §10.15 (T-030).
+// minimum). Tags: app-save-the-stickman/.agents/PROJECT_CONTEXT.md §10.15 (T-030).
 import { BasePage } from './BasePage.js'
 
 export const UPDATE = {

@@ -1,9 +1,9 @@
 {
-  "name": "appium-jogo-forca",
+  "name": "appium-save-the-stickman",
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "End-to-end Appium suite (Android, UiAutomator2) of the hangman game app-jogo-forca against the real Supabase dev database",
+  "description": "End-to-end Appium suite (Android, UiAutomator2) of the hangman game app-save-the-stickman against the real Supabase dev database",
   "engines": {
     "node": ">=18"
   },

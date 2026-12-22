@@ -1,4 +1,4 @@
-// Result screen (route `ResultRoute`). Tags: app-jogo-forca/.agents/PROJECT_CONTEXT.md §10.6.
+// Result screen (route `ResultRoute`). Tags: app-save-the-stickman/.agents/PROJECT_CONTEXT.md §10.6.
 import { BasePage } from './BasePage.js'
 
 export const RESULT = {

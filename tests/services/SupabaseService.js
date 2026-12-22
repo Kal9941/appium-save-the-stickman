@@ -1,6 +1,6 @@
 // Service Object — raw HTTP reads against the real Supabase `dev` project, no UI (AGENTS.md `R-POM`:
 // layers never mix). Read-only server-state checks behind a scenario; never writes, never a mock
-// (`[R-MOCK]`). Contracts: bd-jogo-forca/.agents/PROJECT_CONTEXT.md §7 (RLS) and §8 (RPCs).
+// (`[R-MOCK]`). Contracts: db-save-the-stickman/.agents/PROJECT_CONTEXT.md §7 (RLS) and §8 (RPCs).
 // The anon key only reaches what RLS grants to `anon` (config tables); per-user reads need a session.
 import { loadEnv } from '../support/loadEnv.js'
 

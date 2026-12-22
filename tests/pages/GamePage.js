@@ -1,4 +1,4 @@
-// Game screen (route `GameRoute`) and its hint dialog. Tags: app-jogo-forca/.agents/PROJECT_CONTEXT.md §10.5.
+// Game screen (route `GameRoute`) and its hint dialog. Tags: app-save-the-stickman/.agents/PROJECT_CONTEXT.md §10.5.
 // A used key only exposes `enabled="false"` in the UI tree (its "certa"/"errada" state description is not
 // in the dump), so hit/miss is read from the errors counter and the word's content description.
 import { BasePage } from './BasePage.js'

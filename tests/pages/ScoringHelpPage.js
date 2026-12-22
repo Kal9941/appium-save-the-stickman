@@ -1,5 +1,5 @@
 // Scoring help screen (route `ScoringHelpRoute`, from `points_button_help`; app R5-04, `T-019`).
-// Tags: app-jogo-forca/.agents/PROJECT_CONTEXT.md §10.14.
+// Tags: app-save-the-stickman/.agents/PROJECT_CONTEXT.md §10.14.
 import { BasePage } from './BasePage.js'
 
 export const HELP = {
