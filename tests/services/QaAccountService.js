@@ -90,6 +90,29 @@ export const QaAccountService = {
     return result.body
   },
 
+  // Deletes (if it still exists) and creates again the disposable signed-in account (db `qa_recreate_account`,
+  // S-007), with the QA account's own password → `{ email, hadUser, hadProfile }`, the last two about BEFORE the
+  // call: both false prove that a deletion made in the app worked.
+  async recreateDisposable() {
+    const token = await this.signIn()
+    const result = await call('/rest/v1/rpc/qa_recreate_account', { body: {}, token })
+    if (result.status !== 200) throw new Error(`rpc_error: qa_recreate_account answered ${result.status} ${JSON.stringify(result.body)}`)
+    return result.body
+  },
+
+  // Marks every closed ranking period of the QA account as seen (db `ranking_unseen_turns` / `mark_turns_seen`,
+  // F-012), so the turn cards (`ranking_turn_dialog`, app D-46) do not cover the ranking → how many there were.
+  async markTurnsSeen() {
+    const token = await this.signIn()
+    const unseen = await call('/rest/v1/rpc/ranking_unseen_turns', { body: {}, token })
+    if (unseen.status !== 200) throw new Error(`rpc_error: ranking_unseen_turns answered ${unseen.status} ${JSON.stringify(unseen.body)}`)
+    for (const { period, periodStart } of unseen.body) {
+      const result = await call('/rest/v1/rpc/mark_turns_seen', { body: { p_period: period, p_period_start: periodStart }, token })
+      if (result.status !== 200 && result.status !== 204) throw new Error(`rpc_error: mark_turns_seen answered ${result.status} ${JSON.stringify(result.body)}`)
+    }
+    return unseen.body.length
+  },
+
   // Ranking as the QA account sees it (db `get_ranking`): `{ rows, me }`, `kind` = daily | weekly | overall.
   // Own closed periods for a ranking tab (db `ranking_history`, F-012) → `{ rows: [...], best }`.
   async rankingHistory(period) {

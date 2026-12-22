@@ -116,6 +116,7 @@ Then('the daily result says the word of the day was lost with 0 points', async f
 })
 
 When('the player opens the ranking from the daily result', async () => {
+  await QaAccountService.markTurnsSeen() // or the turn cards of closed periods cover the ranking (R5-06)
   await result().scrollUntilVisible(RESULT.ranking)
   await result().tap(RESULT.ranking)
   await ranking().waitUntilLoaded()

@@ -9,7 +9,7 @@
 [![Allure Report](https://img.shields.io/badge/Allure-live%20report-FF7F00?style=for-the-badge&logo=qameta&logoColor=white)](https://kal9941.github.io/appium-save-the-stickman/)
 [![CI](https://img.shields.io/github/actions/workflow/status/Kal9941/appium-save-the-stickman/ci.yml?branch=master&style=for-the-badge&label=CI)](https://github.com/Kal9941/appium-save-the-stickman/actions/workflows/ci.yml)
 
-> **56 tests** · Android (UiAutomator2) · *Salve o Boneco*, a Kotlin + Jetpack Compose hangman game, driven end to end against its real Supabase `dev` database with no mocks — every expected text is computed from the live config tables at run time.
+> **63 tests** · Android (UiAutomator2) · *Salve o Boneco*, a Kotlin + Jetpack Compose hangman game, driven end to end against its real Supabase `dev` database with no mocks — every expected text is computed from the live config tables at run time.
 >
 > 📊 **[Live Allure report](https://kal9941.github.io/appium-save-the-stickman/)** — the last published full run, published as-is (failures included), text only: screenshots and videos stay local because they can show the device's accounts.
 
@@ -19,7 +19,7 @@
 
 | Capability | Implementation | Result |
 | :--- | :--- | :--- |
-| **Stable Compose selectors** | `Modifier.testTag` exposed as `resource-id` (`testTagsAsResourceId`), read through `UiSelector().resourceId` | All 56 scenarios locate by id only — no XPath, no text lookups |
+| **Stable Compose selectors** | `Modifier.testTag` exposed as `resource-id` (`testTagsAsResourceId`), read through `UiSelector().resourceId` | All 63 scenarios locate by id only — no XPath, no text lookups |
 | **Real backend, no mocks** | `SupabaseService` checks the `dev` database (and anonymous sign-ins) before the run and reads `level_config`, `game_rules`, `difficulty_points`, `categories` | Level thresholds, hint cost, error count and the "how to earn points" text are asserted from live data, never from literals |
 | **Oracle for a random word** | The server draws the word, so the game scenarios assert rules that hold for any word | 2.2: every guess is a hit XOR a miss; 2.3: misses = `max_errors` (5) and the revealed word contains every hit and none of the misses |
 | **Hermetic state** | `mobile: clearApp` + relaunch before every scenario → a brand-new anonymous guest | Every scenario starts at level 1 with 0 points (asserted in 1.1, 2.1 and 3.1) |
@@ -80,15 +80,15 @@ The app, the database and this suite live in three repositories that talk throug
 
 | Feature | Scope | Tests |
 | :--- | :--- | :---: |
-| `tests/features/1.home.feature` | new guest: title, guest label, level / points / points missing from `level_config`, entry buttons | 1 |
-| `tests/features/2.game.feature` | new game (category, errors, hidden word, keyboard), hit XOR miss, loss with the revealed word, hint confirm / cancel, resume after leaving and after an app kill | 7 |
+| `tests/features/1.home.feature` | new guest: title, guest label, level / points / points missing from `level_config`, entry buttons; forced update screen below, at and above the minimum version | 3 |
+| `tests/features/2.game.feature` | new game (category, errors, hidden word, keyboard), hit XOR miss, loss with the revealed word, hint confirm / cancel, resume after leaving and after an app kill, a win under 3 s worth no points | 8 |
 | `tests/features/3.levels.feature` | every level with threshold, word mix and state; "how to earn points" from the rules; back to Home; the scoring help with its worked example and sections computed from the config | 2 |
-| `tests/features/4.account.feature` | dev QA login and QA guest, account and sign-out (stay / sign out / offline), Google sheet cancel log, nickname rules and filter, Google sign-in, email screen (guest UI and local form errors), one free nickname change then paid, first nickname choice | 17 |
+| `tests/features/4.account.feature` | dev QA login and QA guest, account and sign-out (stay / sign out / offline), Google sheet cancel log, nickname rules and filter, Google sign-in, no email sign-in entry (email login hidden), one free nickname change then paid, first nickname choice | 17 |
 | `tests/features/5.daily.feature` | word of the day: card available / in progress / done, daily game badge, lost and won daily result, guest lock, streak and its milestone bonus (seeded through a QA helper), one status read per return to Home (app debug log), the daily reminder (run on demand: shown, skipped when played, notification opens Home) and the notification permission asked once | 11 |
 | `tests/features/6.ranking.feature` | daily, weekly and monthly points ranking with the own row, quick tab switching, portrait when the phone is turned, guest login dialog, own history sheet | 5 |
 | `tests/features/7.offline.feature` | no connection → offline screen on launch and on starting a game; connection back + retry; offline practice: free hints and their double-tap guard, win, loss and the connection returning mid word, the word read from the pack inside the APK under test (`@offline`, network always restored) | 7 |
-| `tests/features/8.settings.feature` | dark mode saved across restarts, guest account section, Google sheet cancel, app version, daily reminder on/off for a signed-in player and none for guests | 6 |
-| **Total** | **Home · Game · Points and levels · Account · Word of the day · Ranking · Offline · Settings** | **56** |
+| `tests/features/8.settings.feature` | dark mode saved across restarts, guest account section, Google sheet cancel, app version, daily reminder on/off for a signed-in player and none for guests, data deletion (keep, confirm, offline) and account deletion (dialog kept, and confirmed on a disposable account) | 10 |
+| **Total** | **Home · Game · Points and levels · Account · Word of the day · Ranking · Offline · Settings** | **63** |
 
 Winning, the score breakdown and the level-up screen need a known word: the database already serves fixed words to a QA account (`S-001`), and the app's email test login that reaches it ships with its Google sign-in release (R2-01). The scenario-by-scenario inventory and the coverage matrix live in [`.agents/PROJECT_CONTEXT.md`](.agents/PROJECT_CONTEXT.md).
 

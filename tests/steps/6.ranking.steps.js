@@ -70,7 +70,9 @@ Given('the QA account has {int} points, a nickname and won the word of the day o
   this.qaPoints = points
 })
 
+// Turn cards of closed periods (R5-06, from 2026-12-19 on) would open over the ranking: mark them seen first.
 When('the player opens the ranking', async () => {
+  await QaAccountService.markTurnsSeen()
   await home().waitUntilLoaded()
   await home().tap(RANKING.open)
   await ranking().waitUntilLoaded()

@@ -4,6 +4,7 @@ import { GamePage, GAME, HINT_DIALOG } from '../pages/GamePage.js'
 import { HomePage, HOME } from '../pages/HomePage.js'
 import { ResultPage, RESULT } from '../pages/ResultPage.js'
 import { SupabaseService } from '../services/SupabaseService.js'
+import { QaAccountService } from '../services/QaAccountService.js'
 import { launchApp, waitForStartScreen, killApp } from '../support/appLifecycle.js'
 import { loadEnv } from '../support/loadEnv.js'
 
@@ -210,4 +211,66 @@ When('the app is killed and reopened and the player plays again', async () => {
   await home.waitUntilLoaded()
   await home.tapPlay()
   await game().waitUntilLoaded()
+})
+
+// ---- 2.8 A win in under three seconds gives no points (T-026)
+
+// Fixed first word of the QA account (db §9, S-001): BALÃO.
+const QA_FIRST_WORD_KEYS = ['b', 'a', 'l', 'o']
+// Above the db's `min_action_interval_ms` (250) plus the round trip, so no key is tapped while the previous
+// guess is still in flight.
+const FAST_TAP_INTERVAL_MS = 450
+const MAX_FAST_GAMES = 3
+
+// The clock runs on the server from the start of the game: the keys are located in a first game, the account
+// is reset (new game, same first word) and the keys are then tapped by coordinates in one W3C action.
+When('the player wins the first QA word as fast as the keyboard allows', async function () {
+  const home = new HomePage(driver)
+  await home.tapPlay()
+  await game().waitUntilLoaded()
+  expect(await game().textOf(GAME.category)).toBe('Categoria: Teste QA')
+  const centers = []
+  for (const key of QA_FIRST_WORD_KEYS) {
+    const { l, t, r, b } = GamePage.bounds(await game().attribute(GAME.key(key), 'bounds'))
+    centers.push({ x: Math.round((l + r) / 2), y: Math.round((t + b) / 2) })
+  }
+
+  // One guess slower than the interval (network spike, 2.2 s on 2026-12-21) makes the app ignore the next taps,
+  // and that game can no longer end in time: it is abandoned and a new one is played. Only an UNFINISHED game is
+  // replayed; a finished one goes to the assertions whatever its result.
+  await driver.updateSettings({ waitForIdleTimeout: 0 })
+  try {
+    for (let attempt = 1; attempt <= MAX_FAST_GAMES; attempt++) {
+      await game().tapBack()
+      await home.waitUntilLoaded()
+      expect((await QaAccountService.resetPlayer(this.qaPoints)).totalPoints).toBe(this.qaPoints)
+      await home.tapPlay()
+      await driver.waitUntil(async () => (await game().count(GAME.word)) > 0, { timeout: 15000, interval: 50 })
+      await driver.performActions([{
+        type: 'pointer',
+        id: 'finger',
+        parameters: { pointerType: 'touch' },
+        actions: centers.flatMap(({ x, y }) => [
+          { type: 'pointerMove', duration: 0, x, y },
+          { type: 'pointerDown', button: 0 },
+          { type: 'pause', duration: 40 },
+          { type: 'pointerUp', button: 0 },
+          { type: 'pause', duration: FAST_TAP_INTERVAL_MS },
+        ]),
+      }])
+      const finished = await new ResultPage(driver).waitForVisible(RESULT.title, 5000).then(() => true, () => false)
+      if (finished) return
+      console.log(`2.8 game ${attempt} did not finish in time (slow guess), playing a new one`)
+    }
+    throw new Error(`no game finished in ${MAX_FAST_GAMES} tries: guesses slower than ${FAST_TAP_INTERVAL_MS}ms`)
+  } finally {
+    await driver.updateSettings({ waitForIdleTimeout: 10000 })
+  }
+})
+
+Then('the result screen says the win was too fast to score', async () => {
+  const result = new ResultPage(driver)
+  expect(await result.textOf(RESULT.title)).toBe('Acertou!')
+  expect(await result.textOf(RESULT.noScore)).toBe('Rápido demais! Vitórias em menos de 3 segundos não valem pontos.')
+  expect(await result.count(RESULT.total)).toBe(0)
 })

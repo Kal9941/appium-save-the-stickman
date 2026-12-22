@@ -97,6 +97,13 @@ export function installedVersionName() {
   return /versionName=(\S+)/.exec(adb('shell', 'dumpsys', 'package', env.app.appPackage))?.[1] ?? 'unknown'
 }
 
+// versionCode of the installed app: the boundary of the forced update (`T-030`).
+export function installedVersionCode() {
+  const code = /versionCode=(\d+)/.exec(adb('shell', 'dumpsys', 'package', env.app.appPackage))?.[1]
+  if (!code) throw new Error(`versionCode of ${env.app.appPackage} not found in dumpsys package`)
+  return Number(code)
+}
+
 // After installing a new build: `pm clear` and a CHECK that the app's storage is empty, so a run never
 // starts with leftovers of a previous build. `run-as` works only on debug builds (the suite's).
 // A missing directory counts as empty.

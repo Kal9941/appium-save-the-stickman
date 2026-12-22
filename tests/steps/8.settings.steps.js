@@ -1,14 +1,17 @@
-import { When, Then } from '@wdio/cucumber-framework'
+import { Given, When, Then } from '@wdio/cucumber-framework'
 import { expect, driver } from '@wdio/globals'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { HomePage } from '../pages/HomePage.js'
-import { SettingsPage, SETTINGS } from '../pages/SettingsPage.js'
-import { launchApp, waitForStartScreen, killApp } from '../support/appLifecycle.js'
+import { GamePage } from '../pages/GamePage.js'
+import { SettingsPage, SETTINGS, DELETE_DIALOG } from '../pages/SettingsPage.js'
+import { restoreNetwork } from '../support/device.js'
+import { QaAccountService, qaCredentials } from '../services/QaAccountService.js'
+import { launchApp, launchWithExtras, waitForStartScreen, killApp } from '../support/appLifecycle.js'
 import { loadEnv } from '../support/loadEnv.js'
 import { getSessionLabel } from '../support/sessionLabel.js'
 import { installedVersionName } from '../support/apk.js'
-import { openAndDismissGoogleSheet, expectNoNoticeFor } from './4.account.steps.js'
+import { openAndDismissGoogleSheet, expectNoNoticeFor, noticeText } from './4.account.steps.js'
 
 const env = loadEnv()
 const sessionLabel = getSessionLabel()
@@ -157,4 +160,129 @@ Then('the settings screen has no reminder section', async () => {
   for (const tag of [SETTINGS.sectionNotify, SETTINGS.notifyRow, SETTINGS.notifyText, SETTINGS.notifySwitch]) {
     expect(await settings().count(tag)).toBe(0)
   }
+})
+
+// ---- 8.7 / 8.8 / 8.9 Account and data deletion (T-031)
+
+When('the player leaves the game for the home screen', async () => {
+  await new GamePage(driver).tapBack()
+  await new HomePage(driver).waitUntilLoaded()
+})
+
+When('the player plays again from the home screen', async () => {
+  const home = new HomePage(driver)
+  await home.waitUntilLoaded()
+  await home.tapPlay()
+  await new GamePage(driver).waitUntilLoaded()
+})
+
+When('the player taps the delete button', async () => {
+  await settings().scrollUntilVisible(SETTINGS.delete)
+  await settings().tap(SETTINGS.delete)
+  await settings().waitForVisible(DELETE_DIALOG.title)
+})
+
+async function expectDeleteDialog({ title, body, confirm }) {
+  expect(await settings().textOf(DELETE_DIALOG.title)).toBe(title)
+  expect(await settings().textOf(DELETE_DIALOG.body)).toBe(body)
+  expect(await settings().textOf(DELETE_DIALOG.warning)).toBe('Não dá para desfazer.')
+  expect(await settings().labelOf(DELETE_DIALOG.confirm)).toBe(confirm)
+  expect(await settings().labelOf(DELETE_DIALOG.cancel)).toBe('Manter')
+}
+
+Then('the delete dialog asks to confirm erasing the guest\'s data', async () => {
+  await expectDeleteDialog({
+    title: 'Apagar seus dados?',
+    body: 'Os pontos e as partidas deste convidado serão apagados para sempre. Você recomeça do zero.',
+    confirm: 'Apagar dados',
+  })
+})
+
+Then('the delete dialog asks to confirm deleting the account', async () => {
+  await expectDeleteDialog({
+    title: 'Apagar sua conta?',
+    body: 'Seus pontos, apelido, partidas e histórico do ranking serão apagados para sempre. Você volta a jogar como um convidado novo.',
+    confirm: 'Apagar conta',
+  })
+})
+
+When('the player chooses to keep the data', async () => {
+  await settings().tap(DELETE_DIALOG.cancel)
+})
+
+// Permanent: refuses to run unless the dialog is the guest's, so it can never delete the shared QA account.
+// Idle wait off from the tap on: the 3.5 s notice follows the dialog's close (the notice step restores it).
+When('the guest confirms the deletion', async () => {
+  expect(await settings().textOf(DELETE_DIALOG.title)).toBe('Apagar seus dados?')
+  await driver.updateSettings({ waitForIdleTimeout: 0 })
+  await settings().tap(DELETE_DIALOG.confirm)
+})
+
+Then('the data deleted notice is shown', async () => {
+  expect(await noticeText('notice_success')).toBe('Dados apagados.')
+})
+
+When('the device gets its connection back', async () => {
+  await restoreNetwork(driver)
+})
+
+Then(/^the delete dialog is closed and the settings screen still offers to delete (the guest's data|the account)$/, async (what) => {
+  await settings().waitForGone(DELETE_DIALOG.title)
+  expect(await settings().count(DELETE_DIALOG.title)).toBe(0)
+  await settings().scrollUntilVisible(SETTINGS.delete)
+  const expected = what === 'the account' ? 'Apagar conta' : 'Apagar meus dados'
+  // The button leaves its loading state and recomposes after a failed deletion: poll, then assert.
+  let label = ''
+  await driver.waitUntil(async () => {
+    label = await settings().labelOf(SETTINGS.delete).catch(() => '')
+    return label === expected
+  }, { timeout: 10000, interval: 500 }).catch(() => {})
+  expect(label).toBe(expected)
+})
+
+// ---- 8.10 A signed-in player deletes the account for good (T-031 item 2, db S-007)
+
+const HOME_NICKNAME_BUTTON = 'home_button_nickname'
+
+Given('a fresh disposable account exists', async function () {
+  const { email } = await QaAccountService.recreateDisposable()
+  expect(email).not.toBe(qaCredentials().email)
+  this.disposableEmail = email
+})
+
+When('the app is launched with the disposable account', async function () {
+  await launchWithExtras(driver, { qa_email: this.disposableEmail, qa_password: qaCredentials().password })
+  // Signed in without a nickname: Home offers to choose one (a guest never sees this button).
+  const home = new HomePage(driver)
+  await home.waitUntilLoaded()
+  await driver.waitUntil(async () => {
+    if ((await home.count(HOME_NICKNAME_BUTTON)) > 0) return true
+    await home.scrollToEnd()
+    return (await home.count(HOME_NICKNAME_BUTTON)) > 0
+  }, { timeout: 30000, interval: 500, timeoutMsg: 'home did not show the disposable account signed in within 30000ms' })
+  await home.scrollToTop()
+})
+
+Then('the settings screen shows the disposable account', async function () {
+  await settings().waitUntilLoaded()
+  // An email account shows its email as the name (app §10.9).
+  expect(await settings().textOf(SETTINGS.accountName)).toBe(this.disposableEmail)
+  this.disposableShown = true
+})
+
+// Permanent: refuses to run unless Settings has just shown the disposable account, never the shared QA account.
+When('the player confirms deleting the disposable account', async function () {
+  expect(this.disposableShown).toBe(true)
+  expect(await settings().textOf(DELETE_DIALOG.title)).toBe('Apagar sua conta?')
+  await driver.updateSettings({ waitForIdleTimeout: 0 })
+  await settings().tap(DELETE_DIALOG.confirm)
+})
+
+Then('the account deleted notice is shown', async () => {
+  expect(await noticeText('notice_success')).toBe('Conta apagada.')
+})
+
+Then('the disposable account no longer exists on the server', async function () {
+  const { email, hadUser, hadProfile } = await QaAccountService.recreateDisposable()
+  expect({ email, hadUser, hadProfile }).toEqual({ email: this.disposableEmail, hadUser: false, hadProfile: false })
 })

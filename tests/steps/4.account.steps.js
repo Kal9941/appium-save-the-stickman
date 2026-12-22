@@ -10,7 +10,6 @@ import { PointsPage } from '../pages/PointsPage.js'
 import { SettingsPage, SETTINGS } from '../pages/SettingsPage.js'
 import { NicknameDialog, NICKNAME, NICKNAME_PAID } from '../pages/NicknameDialog.js'
 import { disableNetwork } from '../support/device.js'
-import { EmailPage, EMAIL } from '../pages/EmailPage.js'
 import { LOGIN_DIALOG } from '../pages/RankingPage.js'
 
 const home = () => new HomePage(driver)
@@ -48,7 +47,7 @@ const LOGOUT = {
 // The notice lives 3.5 s. Right after a dialog and the keyboard close, UiAutomator2 waits for the UI to go
 // idle (up to 10 s by default) before each lookup and can miss it (4.10, A25, 2026-12-18): poll it with the
 // idle wait off, then restore the default.
-async function noticeText(tag) {
+export async function noticeText(tag) {
   const page = new BasePage(driver)
   await driver.updateSettings({ waitForIdleTimeout: 0 })
   try {
@@ -423,126 +422,41 @@ When('the player submits a free ordinary nickname with dots', async function () 
   console.log(`4.12 ordinary nickname submitted: ${this.nickname}`)
 })
 
-// ---- 4.13 / 4.14 Email accounts, guest UI and local errors (T-018 item 1)
+// ---- 4.13 / 4.14 No email entry point (T-029, D-56: email + password login hidden in 0.7.7.3)
 
-// Intentionally invalid input (`[R-POM]` exception): never a real address.
-const INVALID_EMAIL = 'nao-e-um-email'
-const SHORT_PASSWORD = '1234567' // 7 digits: too short and missing the other classes
-// Well-formed address on the RFC 2606 reserved domain (never a real mailbox); the short password stops the
-// form locally, so nothing is sent to the server.
-const WELL_FORMED_EMAIL = ['qa.forma', 'example.com'].join('@')
+// Former entry points (T-018, 0.7.0.1 – 0.7.7.2): no longer rendered. The email screen (`EmailPage.js`) is unreachable.
 const LOGIN_EMAIL = 'login_button_email'
 const SETTINGS_EMAIL = 'settings_button_email'
-const email = () => new EmailPage(driver)
 
-Then('the login dialog offers Google, email and not now', async () => {
-  const page = new BasePage(driver)
-  // 0.7.0.1: the body no longer names Google (email accounts exist too).
-  expect(await page.textOf(LOGIN_DIALOG.body)).toBe('Com uma conta seu progresso fica salvo e você entra no ranking com um apelido. Seu nome nunca aparece.')
-  expect(await page.labelOf(LOGIN_DIALOG.confirm)).toBe('Entrar com Google')
-  expect(await page.labelOf(LOGIN_EMAIL)).toBe('Entrar com email')
-  expect(await page.labelOf(LOGIN_DIALOG.cancel)).toBe('Agora não')
-  // Order: Google, then email, then "Agora não".
-  const [g, e, c] = await Promise.all([LOGIN_DIALOG.confirm, LOGIN_EMAIL, LOGIN_DIALOG.cancel]
-    .map(async (tag) => (await driver.$(BasePage.selector(tag))).getLocation('y')))
-  expect(g).toBeLessThan(e)
-  expect(e).toBeLessThan(c)
-})
-
-When('the guest chooses to sign in with email', async () => {
-  await new BasePage(driver).tap(LOGIN_EMAIL)
-  await email().waitUntilLoaded()
-})
-
-Then('the email screen opens on the create account tab with the password hidden', async () => {
-  expect(await email().textOf(EMAIL.title)).toBe('Entrar com email')
-  expect(await email().selected(EMAIL.tabCreate)).toBe(true)
-  expect(await email().selected(EMAIL.tabSignin)).toBe(false)
-  expect(await email().labelOf(EMAIL.create)).toBe('Criar conta')
-  // Password rule since 0.7.0.2 (`T-018` update): length + upper, lower, digit and symbol.
-  expect(await email().textOf(EMAIL.passwordSupport)).toBe('Mínimo de 8, com maiúscula, minúscula, número e símbolo')
-  expect(await email().count(EMAIL.addressError)).toBe(0)
-  expect(await email().count(EMAIL.passwordError)).toBe(0)
-  expect(await email().passwordHidden()).toBe(true)
-})
-
-When('the guest shows the password', async () => {
-  await email().type(EMAIL.password, SHORT_PASSWORD)
-  await email().hideKeyboardIfShown()
-  await email().tap(EMAIL.passwordToggle)
-})
-
-Then('the password is visible', async () => {
-  await driver.waitUntil(async () => !(await email().passwordHidden()), {
-    timeout: 5000, interval: 250, timeoutMsg: 'the password stayed hidden after the eye toggle',
-  })
-  expect(await email().textOf(EMAIL.password)).toBe(SHORT_PASSWORD)
-})
-
-When('the guest tries to create an account with an invalid email and a short password', async () => {
-  await email().type(EMAIL.address, INVALID_EMAIL)
-  await email().hideKeyboardIfShown()
-  await email().scrollUntilVisible(EMAIL.create)
-  await email().tap(EMAIL.create)
-})
-
-// The form shows one field error at a time (app `EmailScreen`: a single `fieldError`), email first.
-Then('the email screen shows only the invalid email error', async () => {
-  await email().scrollUntilVisible(EMAIL.addressError)
-  expect(await email().textOf(EMAIL.addressError)).toBe('Digite um email válido.')
-  expect(await email().count(EMAIL.passwordError)).toBe(0)
-  expect(await email().count('email_card_code')).toBe(0)
-})
-
-When('the guest fixes the email and tries again with the short password', async () => {
-  const field = await email().waitForVisible(EMAIL.address)
-  await field.click()
-  await field.clearValue()
-  await field.setValue(WELL_FORMED_EMAIL)
-  await email().hideKeyboardIfShown()
-  await email().scrollUntilVisible(EMAIL.create)
-  await email().tap(EMAIL.create)
-})
-
-Then('the email screen shows only the short password error', async () => {
-  await email().scrollUntilVisible(EMAIL.passwordError)
-  expect(await email().textOf(EMAIL.passwordError)).toBe('Use 8 ou mais caracteres, com maiúscula, minúscula, número e símbolo (como ! @ #).')
-  expect(await email().count(EMAIL.addressError)).toBe(0)
-  // Local check only: still on the form, no code step.
-  expect(await email().count('email_card_code')).toBe(0)
-})
-
-When('the guest goes back from the email screen', async () => {
-  await email().hideKeyboardIfShown()
-  await email().tap(EMAIL.back)
-  await email().waitForGone(EMAIL.title)
-  await dismissAutofillSave()
-})
-
-// Leaving a filled email + password form makes the device's autofill service (Samsung Pass on the A25)
-// offer to save them: system UI over the app, no app tag. Decline it ("Cancelar"), never "never for this
-// app", so the device state stays as it was.
-async function dismissAutofillSave() {
-  const no = await driver.$('id=android:id/autofill_save_no')
-  if (await no.waitForDisplayed({ timeout: 3000 }).catch(() => false)) {
-    await no.click()
-    await no.waitForDisplayed({ timeout: 5000, reverse: true })
+// `R-AFP` "never" sentinel: the tag must stay absent for the whole observation window, not only at one instant.
+async function expectAbsentFor(page, tag, windowMs = 2000) {
+  const end = Date.now() + windowMs
+  while (Date.now() < end) {
+    expect(await page.count(tag)).toBe(0)
+    await driver.pause(250) // polling interval inside a loop with an explicit exit condition (`R-WAIT`)
   }
 }
 
-Then('the settings screen offers the email sign-in under Google', async () => {
-  const settings = new SettingsPage(driver)
-  await settings.scrollUntilVisible(SETTINGS_EMAIL)
-  expect(await settings.labelOf(SETTINGS.google)).toBe('Entrar com Google')
-  expect(await settings.labelOf(SETTINGS_EMAIL)).toBe('Entrar com email')
-  const [g, e] = await Promise.all([SETTINGS.google, SETTINGS_EMAIL]
+Then('the login dialog offers only Google and not now', async () => {
+  const page = new BasePage(driver)
+  expect(await page.textOf(LOGIN_DIALOG.body)).toBe('Com uma conta seu progresso fica salvo e você entra no ranking com um apelido. Seu nome nunca aparece.')
+  expect(await page.labelOf(LOGIN_DIALOG.confirm)).toBe('Entrar com Google')
+  expect(await page.labelOf(LOGIN_DIALOG.cancel)).toBe('Agora não')
+  // Order: Google above "Agora não", with nothing in between since D-56.
+  const [g, c] = await Promise.all([LOGIN_DIALOG.confirm, LOGIN_DIALOG.cancel]
     .map(async (tag) => (await driver.$(BasePage.selector(tag))).getLocation('y')))
-  expect(g).toBeLessThan(e)
+  expect(g).toBeLessThan(c)
+  await expectAbsentFor(page, LOGIN_EMAIL)
 })
 
-When('the guest opens the email sign-in from the settings screen', async () => {
-  await new SettingsPage(driver).tap(SETTINGS_EMAIL)
-  await email().waitUntilLoaded()
+Then('the settings screen offers only the Google sign-in', async () => {
+  const settings = new SettingsPage(driver)
+  await settings.scrollUntilVisible(SETTINGS.google)
+  expect(await settings.textOf(SETTINGS.guest)).toBe('Você está jogando como convidado. Entre com uma conta para guardar seu progresso.')
+  expect(await settings.labelOf(SETTINGS.google)).toBe('Entrar com Google')
+  // Scroll to the end of the account section so a button below Google would be on screen, then prove it is not.
+  await settings.scrollUntilVisible(SETTINGS.version)
+  await expectAbsentFor(settings, SETTINGS_EMAIL)
 })
 
 // ---- 4.15 / 4.16 One free nickname change, then paid (T-020, app R5-05, db F-011 / S-005)

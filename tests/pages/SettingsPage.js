@@ -18,6 +18,7 @@ export const SETTINGS = {
   accountName: 'settings_text_account_name',
   accountState: 'settings_text_account_state',
   logout: 'settings_button_logout',
+  delete: 'settings_button_delete', // R6-03, `T-031`: guest and signed in
   version: 'settings_text_version',
   // Daily-word reminder (app T-016, signed-in accounts only); the row carries `checked`, like the dark row.
   sectionNotify: 'settings_text_section_notify',
@@ -25,6 +26,15 @@ export const SETTINGS = {
   notifyText: 'settings_text_notify',
   notifySwitch: 'settings_switch_notify',
   notifyHint: 'settings_text_notify_hint',
+}
+
+// Deletion dialog (R6-03, `T-031`; app §10.8). `confirm` is permanent: only ever on a disposable guest.
+export const DELETE_DIALOG = {
+  title: 'delete_text_title',
+  body: 'delete_text_body',
+  warning: 'delete_text_warning',
+  confirm: 'delete_button_confirm',
+  cancel: 'delete_button_cancel',
 }
 
 export class SettingsPage extends BasePage {

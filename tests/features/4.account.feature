@@ -120,30 +120,19 @@ Feature: Account
     Then the nickname saved notice is shown
     And the settings screen shows the new nickname
 
-  # T-018 item 1: email accounts, guest UI and local form errors only (nothing reaches the server).
-  Scenario: 4.13 A guest opens the email screen from the login dialog and gets the local form errors
+  # T-029 (D-56): email + password login hidden in 0.7.7.3. 4.13 and 4.14 were the T-018 email entry points;
+  # they now prove the entry points are gone (the email screen is unreachable). QA login (D-36) is unchanged.
+  Scenario: 4.13 A guest's login dialog offers only Google and not now, with no email sign-in
     Given the app is open on the home screen
     When the guest taps the word of the day card
-    Then the login dialog offers Google, email and not now
-    When the guest chooses to sign in with email
-    Then the email screen opens on the create account tab with the password hidden
-    When the guest shows the password
-    Then the password is visible
-    When the guest tries to create an account with an invalid email and a short password
-    Then the email screen shows only the invalid email error
-    When the guest fixes the email and tries again with the short password
-    Then the email screen shows only the short password error
-    When the guest goes back from the email screen
-    Then the guest home screen is unchanged with no notice
+    Then the login dialog offers only Google and not now
+    When the guest dismisses the login dialog
+    Then the login dialog is closed and the guest stays on the home screen
 
-  Scenario: 4.14 A guest opens the email screen from the settings screen and goes back
+  Scenario: 4.14 A guest's settings screen offers only the Google sign-in, with no email sign-in
     Given the app is open on the home screen
     And the player opens the settings screen
-    Then the settings screen offers the email sign-in under Google
-    When the guest opens the email sign-in from the settings screen
-    Then the email screen opens on the create account tab with the password hidden
-    When the guest goes back from the email screen
-    Then the settings screen still shows the guest account section with no notice
+    Then the settings screen offers only the Google sign-in
 
   # T-020: one free nickname change, then paid. `qa_reset_player` restores the free change (db S-005).
   Scenario: 4.15 The free nickname change is announced, spent on a new name and then the change is paid

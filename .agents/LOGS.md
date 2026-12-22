@@ -5,6 +5,24 @@
 
 ## 1. Validations and increments
 > One line per event, most recent first: `- <YYYY-MM-DD> (<session>) · <scenario/identifiers> · request · result`.
+- 2026-12-21 (Testes) · 2.8, 8.9, 8.10 · operator "aprovados" · signed off; `@wip` removed.
+- 2026-12-21 (Testes) · `T-032` (app) · passed: late 401 ignored, 8.9 3/3, 6.1 3/3, 2.8 2/3 (network, test fixed, then 2/2), 4.1; archived from `ROADMAP.md` §6 after the app's Ack.
+- 2026-12-21 (Testes) · `T-031` (app) · passed: account/data deletion, 8.7–8.10, regression 4.1, 4.13, 4.14, 8.1–8.6; guest with points not covered (0 pts used); archived from `ROADMAP.md` §6 after the app's Ack.
+- 2026-12-21 (Testes) · `T-026` (app) · passed: anti-farm text, 2.8; full regression 50/56 on 2026-12-18, the other six green later on USB; archived from `ROADMAP.md` §6 after the app's Ack.
+- 2026-12-21 (Testes) · `A-006` · `Q-007` (app) done, acknowledged · closed on `T-032_20261221-1912.apk`: a late 401 of a replaced session is ignored (`stale_rejection ignored` in 6 green runs); 8.9 3/3, 6.1 3/3, 4.1 green.
+- 2026-12-21 (Testes) · `S-007` (db) · done, acknowledged: `qa_recreate_account` gives a disposable signed-in account; new 8.10 `@wip` green 2x (`T-031` (2)).
+- 2026-12-21 (Testes) · 2.8 · fix: a guess slower than the tap interval (2.2 s, network) left the game unfinished; an unfinished game is now replayed, up to 3; green 2x (`T-026`).
+- 2026-12-21 (Testes) · 1.2, 1.3, 4.13, 4.14, 8.7, 8.8 · operator "aprovados" · signed off; `@wip` removed.
+- 2026-12-21 (Testes) · `T-030` (app) · passed: forced update, new 1.2 and 1.3 (`@wip` until the operator's OK), 1.1, 7.1, 8.1; archived from `ROADMAP.md` §6 after the app's Ack.
+- 2026-12-21 (Testes) · `T-029` (app) · passed: no email entry point, 4.13 and 4.14 (`@wip` until the operator's OK), 4.1, 5.5, 8.1, 8.3; archived from `ROADMAP.md` §6 after the app's Ack.
+- 2026-12-21 (Testes) · `T-028` (app) · passed: Crashlytics diagnostics, smoke 1.1, 2.1, 6.1, 6.3, 8.1; archived from `ROADMAP.md` §6 after the app's Ack.
+- 2026-12-21 (Testes) · `T-028`, `T-029`, `T-030` on `T-031_20261221-1808.apk` (POCO, USB) · passed: 1.1, 2.1, 4.1, 5.5, 6.1, 6.3, 7.1, 8.1, 8.3; 4.13, 4.14 2x; new 1.2, 1.3 `@wip` 2x. 7.3 green too (`T-025`/`T-026`; the A25 still to run).
+- 2026-12-21 (Testes) · `T-031`, `T-026` · new 8.7, 8.8 green 2x; 8.9 red 3/3 and 2.8 green 1/3 by `A-006` (`Q-007`); 8.2, 8.4–8.6 green; signed-in deletion waits for `S-007`.
+- 2026-12-21 (Testes) · 6.x, 5.x ranking entry · fix: `QaAccountService.markTurnsSeen` before opening the ranking, because the turn cards (D-46) cover it since the first closed period; only 6.1 re-run, dependents not run: 6.2, 6.4, 6.5 and the daily result → ranking scenario.
+- 2026-12-20 (Teste) · `T-018` · — · archived from `ROADMAP.md` §6 (`[R-QUEUE]`): passed partially — (1) 4.13/4.14 and (6) regression passed 2026-12-18; (2)–(5) superseded by D-56 (email login hidden, `T-029`); acknowledged by the app 2026-12-20.
+- 2026-12-20 (Teste) · `T-027` · — · archived from `ROADMAP.md` §6 (`[R-QUEUE]`): refused as superseded by D-56, acknowledged by the app 2026-12-20.
+- 2026-12-20 (Teste) · `A-005` · `Q-006` (app) done · closed: guest email sign-up `unexpected_failure` was the cancelled Gmail used as `dev` Auth SMTP (`535 BadCredentials`); operator hid email login (D-56, 0.7.7.3), so no re-run; `T-027` refused as superseded (`T-029` checks the entry points are gone).
+- 2026-12-20 (Teste) · `T-026` on USB (A25, `T-026_20261218-1625.apk`) · 4.13, 7.3–7.7 · 4.13, 7.4–7.7 green; 7.3 red on environment (Samsung system-update dialog over the Offline screen), re-run pending.
 - 2026-12-20 · `T-021`, `T-022`, `T-023` · — · archived from `ROADMAP.md` §6 (`[R-QUEUE]`): acknowledged by the app 2026-12-20; results in the 2026-12-18 `T-021`–`T-023` line. Left: `T-021` (3) turn card (checkable since 2026-12-19), `T-023` (2)–(3) from 2027-01-01.
 - 2026-12-18 (Testes) · `T-013`, `T-015`, `T-016`, `T-017`, `T-019`, `T-020`, `T-024` · — · archived from `ROADMAP.md` §6 (`[R-QUEUE]`): all passed and acknowledged by the app; results in the `T-NNN` entries of this section.
 - 2026-12-18 (Testes) · 6.5 · operator "aprovado" · signed off; `@wip` removed. `T-023` (2)–(3): wait for 2027-01-01 (operator). Full regression on `T-026` approved.

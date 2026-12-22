@@ -11,6 +11,7 @@ export const RESULT = {
   hints: 'result_text_hints',
   total: 'result_text_total',
   totalLabel: 'result_text_total_label',
+  noScore: 'result_text_no_score', // anti-farm, `T-026`: replaces `total` on a 0-point win
   level: 'result_text_level',
   nextLevel: 'result_text_next_level',
   category: 'result_text_category',

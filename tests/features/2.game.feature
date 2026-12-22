@@ -61,3 +61,13 @@ Feature: Game
     When the app is killed and reopened and the player plays again
     Then the same game is resumed with its category, word and errors left
     And every guessed key is disabled
+
+  # T-026 (db B-013, anti-farm): a win under `game_rules.min_scored_game_ms` is worth no points.
+  Scenario: 2.8 A win in under three seconds shows the too fast text and gives no points
+    Given the QA account has 99 points
+    And the app is launched with the QA login
+    And the home screen shows the QA account's level and 99 points
+    When the player wins the first QA word as fast as the keyboard allows
+    Then the result screen says the win was too fast to score
+    When the player goes back home from the result screen
+    Then the home screen shows the QA account's level and 99 points

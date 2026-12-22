@@ -49,3 +49,73 @@ Feature: Settings
     Given the app is open on the home screen
     When the player opens the settings screen
     Then the settings screen has no reminder section
+
+  # T-031: account/data deletion. Real and permanent: confirmed only on the scenario's own disposable guest.
+  Scenario: 8.7 A guest keeps the data on the first try and then deletes it for good
+    Given the app is open on the home screen
+    And the player starts a game
+    And the player guesses the letters "E"
+    And the player leaves the game for the home screen
+    And the player opens the settings screen
+    When the player taps the delete button
+    Then the delete dialog asks to confirm erasing the guest's data
+    When the player chooses to keep the data
+    Then the delete dialog is closed and the settings screen still offers to delete the guest's data
+    When the player goes back from the settings screen
+    And the player plays again from the home screen
+    Then the same game is resumed with its category, word and errors left
+    When the player leaves the game for the home screen
+    And the player opens the settings screen
+    And the player taps the delete button
+    And the guest confirms the deletion
+    Then the data deleted notice is shown
+    And the home screen shows a guest with 0 points
+    When the app is killed and started normally
+    Then the home screen shows a guest with 0 points
+    When the player starts a game
+    Then the word is fully hidden
+    And the game shows every error left
+    And every key of the keyboard is enabled
+
+  @offline
+  Scenario: 8.8 Confirming the deletion without a connection deletes nothing
+    Given the app is open on the home screen
+    And the player starts a game
+    And the player guesses the letters "E"
+    And the player leaves the game for the home screen
+    And the player opens the settings screen
+    And the player taps the delete button
+    When the device loses its connection
+    And the guest confirms the deletion
+    Then the offline notice is shown
+    And the delete dialog is closed and the settings screen still offers to delete the guest's data
+    When the device gets its connection back
+    And the player goes back from the settings screen
+    And the player plays again from the home screen
+    Then the same game is resumed with its category, word and errors left
+
+  # The QA account is shared: this scenario only ever taps "Manter".
+  Scenario: 8.9 A signed-in player sees what deleting the account erases and keeps it
+    Given the QA account has 99 points
+    And the app is launched with the QA login
+    And the home screen shows the QA account's level and 99 points
+    And the player opens the settings screen
+    When the player taps the delete button
+    Then the delete dialog asks to confirm deleting the account
+    When the player chooses to keep the data
+    Then the delete dialog is closed and the settings screen still offers to delete the account
+    When the player goes back from the settings screen
+    Then the home screen shows the QA account's level and 99 points
+
+  # Deletes only the disposable account of the db's `S-007`; the last step proves it and creates it again.
+  Scenario: 8.10 A signed-in player deletes the account for good and starts over as a guest
+    Given a fresh disposable account exists
+    And the app is launched with the disposable account
+    And the player opens the settings screen
+    Then the settings screen shows the disposable account
+    When the player taps the delete button
+    Then the delete dialog asks to confirm deleting the account
+    When the player confirms deleting the disposable account
+    Then the account deleted notice is shown
+    And the home screen shows a guest with 0 points
+    And the disposable account no longer exists on the server

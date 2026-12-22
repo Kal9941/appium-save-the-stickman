@@ -218,3 +218,62 @@
 - Changes since previous APK:
   - 80fb499 feat(level,layout): monthly level (R5-07), screen-fitted UI scale, portrait only, centred keyboard row
 - SHA-256: da52cba5e4793ae6dbf2ddea07050e1ee6230a043d9eb82f17c68b7418117bb5
+
+## T-027_20261220-2258.apk
+- Commit: 3b60c05 · Built: 2026-12-20 22:58 · Flavor: devDebug · versionName 0.7.7.1 · versionCode 21
+- Requests: T-027
+- Changes since previous APK:
+  - 3b60c05 fix(email): clear notice when Auth cannot send the code (Q-006)
+  - e826565 docs(readme): use the renamed db and suite repositories
+  - b67ab1c docs(agents): archive acknowledged requests, acknowledge suite results, ACF 2.4.0
+  - 62d40e5 docs(agents): session log, UI screen-size standard (D-53, D-54), T-024 acked
+  - 6a01983 feat(result): anti-farm reason instead of "+0" (db B-013)
+- SHA-256: 17511bebcd873a0f72cea2dcdc62ce6b3f1a90812888754d611aaa3040bdea8a
+
+## T-028_20261220-2312.apk
+- Commit: 8f19056 · Built: 2026-12-20 23:13 · Flavor: devDebug · versionName 0.7.7.2 · versionCode 22
+- Requests: T-028
+- Changes since previous APK:
+  - 8f19056 feat(diagnostics): send log breadcrumbs and failed calls to Crashlytics
+- SHA-256: b403193cb12efed4b056ca746305640f908f8e472dbd41246461667b236c0812
+
+## T-029_20261220-2319.apk
+- Commit: f232493 · Built: 2026-12-20 23:20 · Flavor: devDebug · versionName 0.7.7.3 · versionCode 23
+- Requests: T-029
+- Changes since previous APK:
+  - f232493 feat(auth): hide email login while there is no Auth SMTP (D-56, db B-014)
+- SHA-256: c6ba2c801bc700ce3faefedc4ae79d699373486856ffaeb17183171f747ab94c
+
+## T-030_20261221-1749.apk
+- Commit: e4a67d0 · Built: 2026-12-21 17:50 · Flavor: devDebug · versionName 0.8.0.1 · versionCode 24
+- Requests: T-030
+- Changes since previous APK:
+  - e4a67d0 feat(update): block versions below the server minimum (R6-06)
+  - b1616b7 ci: install only platform-tools and android-37.1
+  - bf0db14 ci: run unit tests and lint on GitHub Actions, add MIT license
+  - da5b42f docs(readme): match the test distribution table to the 398 tests
+  - faef507 chore: keep device serials and LAN IPs out of the public repo
+  - 93f1dd9 docs(agents): POCO wifi adb address, acknowledge T-018, track T-029
+- SHA-256: f5de08561fd6a5d71b9a3e764ebe0d21435cb9b549c2d909f28d08e0acb3b7c5
+
+## T-031_20261221-1808.apk
+- Commit: 48602b6 · Built: 2026-12-21 18:08 · Flavor: devDebug · versionName 0.9.0.1 · versionCode 25
+- Requests: T-031
+- Changes since previous APK:
+  - 48602b6 feat(settings): delete the account and its data from the app (R6-03)
+- SHA-256: 881ac50999e82b2b73540eecf28cdc2dca667d1175b760a6fcfdd304c7a7efed
+
+## T-032_20261221-1912.apk
+- Commit: 1fdd017 · Built: 2026-12-21 19:13 · Flavor: devDebug · versionName 0.9.1.1 · versionCode 26
+- Requests: T-032
+- Changes since previous APK:
+  - 1fdd017 fix(auth): ignore a late 401 of a replaced session (Q-007)
+  - 3cc812d docs(roadmap): record the prod smoke and archive B-009
+- SHA-256: ddaae33562f8381ae89224b8e11d500e565524e2616711f33150a87eb612f5b6
+
+## T-033_20261221-2003.apk
+- Commit: c591075 · Built: 2026-12-21 20:03 · Flavor: devDebug · versionName 0.9.1.2 · versionCode 27
+- Requests: T-033
+- Changes since previous APK:
+  - c591075 build(release): shrink with R8 and sign with the upload key (R6-02)
+- SHA-256: e0726dd06fb76ba7aef98275de705652a8b505907f6563333a061fb576c742b1
