@@ -119,3 +119,42 @@ Feature: Settings
     Then the account deleted notice is shown
     And the home screen shows a guest with 0 points
     And the disposable account no longer exists on the server
+
+  # T-037: privacy policy link in the fixed footer, guest and signed in.
+  Scenario: 8.11 A guest opens the privacy policy in the browser and comes back to the settings screen
+    Given the app is open on the home screen
+    When the player opens the settings screen
+    Then the privacy policy link is visible right above the version without scrolling
+    When the player taps the privacy policy link
+    Then the browser shows the privacy policy page
+    And the app logged that the privacy policy was opened
+    When the player goes back from the browser
+    Then the settings screen is shown again with the privacy policy link
+
+  Scenario: 8.12 A signed-in player also sees the privacy policy link
+    Given the QA account has 99 points
+    And the app is launched with the QA login
+    And the home screen shows the QA account's level and 99 points
+    When the player opens the settings screen
+    Then the settings screen shows a signed-in account
+    And the privacy policy link is visible right above the version without scrolling
+
+  Scenario: 8.13 The privacy policy link stays visible in dark mode
+    Given the app is open on the home screen
+    And the player opens the settings screen
+    When the player toggles dark mode
+    Then dark mode is on
+    And the privacy policy link is visible right above the version without scrolling
+
+  # T-038: the status bar icons follow the app's dark mode, not the phone's theme.
+  @night_mode
+  Scenario: 8.14 The status bar icons follow the app's dark mode on a phone in dark mode
+    Given the phone is in dark mode and the app is reopened
+    And the player opens the settings screen
+    Then the status bar icons are dark, for the light app
+    When the player toggles dark mode
+    Then dark mode is on
+    And the status bar icons are light, for the dark app
+    When the player toggles dark mode
+    Then dark mode is off
+    And the status bar icons are dark, for the light app
