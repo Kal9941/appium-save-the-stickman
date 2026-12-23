@@ -7,6 +7,9 @@
 > One line per event, most recent first: `- <YYYY-MM-DD> (<session>) · <scenario/identifiers> · request · result`.
 - 2026-12-23 (acf) · `.agents/`, `README.md` · operator request · ACF v2.10.0: `R-COUNT` anchors in every line that states the test count, compared by the lint; 67 scenarios recounted in the `.feature` files, no difference.
 - 2026-12-22 (acf) · `.agents/` · operator request · ACF v2.9.0: the lint requires a Reading map row for each cold section and counts `[HOT]` in backticks; guard, watcher and `pre-commit` fixes. Rows added to the Reading map: §4.x, §5, §7, §7.2.
+- 2026-12-22 (Testes) · 8.11, 8.12, 8.13, 8.14 · operator "aprovados" · signed off; `@wip` removed.
+- 2026-12-22 (Testes) · new 8.11–8.14 `@wip`; 8.1, 8.2, 8.4, 8.7, 8.9 re-run · `T-037`, `T-038` (app) · passed on the A25 (USB, `T-038_20261222-1705.apk`); new ones green 2x, 8.14 red on the `T-037` APK (no fix). "No browser" notice not tested. Archived from `ROADMAP.md` §6 after the app's Ack.
+- 2026-12-22 (Testes) · `killApp` · 8.7 red once · Android started a service-only process 250 ms after `force-stop`; now waits only for the earlier pids. Re-run: 8.7 2x, 8.2, 8.14. Not re-run: the other dependents (`1.home`, `2.game`, `7.offline`, 8.5).
 - 2026-12-22 (acf) · `.agents/`, `.github/` · operator request · ACF v2.8.0: merge policy `auto-on-green`, `main` only through squash PRs, commit messages checked on CI; folder renamed from `appium-jogo-forca` to `appium-save-the-stickman`, branch `master` to `main`.
 - 2026-12-22 (acf) · `.agents/` · operator request · ACF v2.7.0: `ask-destructive.js` no longer asks when nothing is lost (temporary folders, build output, local database reset, text); `[R-DESTRUCT]` and `[R-QUEUE]` adjusted; docs lint green.
 - 2026-12-21 (Testes) · `T-004` (app) · closed by the operator, passed partially: 1, 2, 5 green (4.5–4.8); 3–4 (D-34, guest with points) not tested by the suite, manual; archived from `ROADMAP.md` §6 after the app's Ack.

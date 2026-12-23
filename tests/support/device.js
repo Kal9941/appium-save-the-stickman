@@ -128,3 +128,29 @@ export async function installedVersion(driver) {
   const output = String(await shell(driver, 'dumpsys', ['package', env.app.appPackage]))
   return /versionName=(\S+)/.exec(output)?.[1] ?? null
 }
+
+// Phone-wide dark theme (`cmd uimode night`: yes | no | auto | custom…). Only in scenarios tagged `@night_mode`;
+// `restoreNightMode` puts back the mode found before the first change.
+let nightModeBefore = null
+export async function setNightMode(driver, mode) {
+  const current = /Night mode:\s*(\S+)/.exec(String(await shell(driver, 'cmd', ['uimode', 'night'])))?.[1]
+  if (!current) throw new Error('could not read the phone night mode, so it was not changed')
+  nightModeBefore ??= current
+  if (current !== mode) await shell(driver, 'cmd', ['uimode', 'night', mode])
+}
+
+export async function restoreNightMode(driver) {
+  if (nightModeBefore === null) return
+  await shell(driver, 'cmd', ['uimode', 'night', nightModeBefore])
+  nightModeBefore = null
+}
+
+// Whether the focused window has dark status bar icons (`LIGHT_STATUS_BARS` = icons for a light bar). Read from
+// the status bar's region in `dumpsys window`: the window's own `apr=` is a bare number on Samsung.
+export async function hasLightStatusBar(driver) {
+  const out = String(await shell(driver, 'dumpsys', ['window']))
+  if (!new RegExp(`mCurrentFocus=Window\\{[^}]*${env.app.appPackage}/`).test(out)) throw new Error(`${env.app.appPackage} is not the focused window`)
+  const region = /mLastStatusBarAppearanceRegions=\s*AppearanceRegion\{([^\n]*)/.exec(out)
+  if (!region) throw new Error('no status bar AppearanceRegion in dumpsys window')
+  return region[1].includes('LIGHT_STATUS_BARS')
+}

@@ -9,7 +9,7 @@ import { artifactBase, captureFailureArtifacts, logClassifiedFailure } from './t
 import { startScenarioEvidence, finishScenarioEvidence } from './tests/support/evidence.js'
 import { resetAppState, launchApp, waitForStartScreen } from './tests/support/appLifecycle.js'
 import { SupabaseService } from './tests/services/SupabaseService.js'
-import { ensureAdbRoot, restoreClock, restoreNetwork, setNotificationPermission } from './tests/support/device.js'
+import { ensureAdbRoot, restoreClock, restoreNetwork, restoreNightMode, setNotificationPermission } from './tests/support/device.js'
 import {
   selectApk, verifyManifest, installApk, clearAndVerifyData, recordApkUsed,
 } from './tests/support/apk.js'
@@ -111,5 +111,6 @@ export const sharedConfig = {
     // state at the moment of failure).
     if (hasTag(world, '@offline')) await restoreNetwork(driver).catch((e) => console.error(`restoreNetwork failed: ${e.message}`))
     if (hasTag(world, '@clock')) await restoreClock(driver).catch((e) => console.error(`restoreClock failed: ${e.message}`))
+    if (hasTag(world, '@night_mode')) await restoreNightMode(driver).catch((e) => console.error(`restoreNightMode failed: ${e.message}`))
   },
 }

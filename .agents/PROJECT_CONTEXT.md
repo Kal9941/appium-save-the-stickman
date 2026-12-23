@@ -25,9 +25,9 @@ End-to-end Appium suite of the Android hangman game `app-save-the-stickman`, aga
 | `4.account.feature` | 17 | dev QA login / QA guest (D-36), account UI and sign-out (T-004), nickname, nickname filter, Google sign-in, no email entry point (D-56; 4.13/4.14), one free nickname change then paid, first nickname choice | `T-003`…`T-008`, `T-015`, `T-018`, `T-020`, `T-029`; needs `qa.*` in `env.local.json`; 4.8 `@offline` |
 | `5.daily.feature` | 11 | Word of the day: card available / in progress / done, daily game badge, lost and won daily Result, guest lock, streak (0, seeded 2 → day-3 bonus), one `daily_status` per Home return, daily reminder (`qa_notify` shown / skipped, notification opens Home), notification permission asked once | `T-009`, `T-010`, `T-013`, `T-016`; QA word PORTA-RETRATO + `qa_seed_streak` (db `S-003`) |
 | `6.ranking.feature` | 9 | Ranking: daily/weekly/monthly points with own row, quick tab switching, portrait when turned, guest login dialog, own history sheet, turn card of a closed day/week (6.6–6.9) | `T-007`, `T-008`, `T-013`, `T-021`, `T-024`, `T-034`; db `qa_seed_turns` (S-008) |
-| `8.settings.feature` | 10 | Settings: dark mode, guest account section, Google sheet cancel, app version, daily reminder on/off (signed in) and no reminder for guests (T-005, T-006, T-008, T-016), data/account deletion (T-031; 8.7–8.10; 8.8 `@offline`; 8.10 uses the db `S-007` account) | |
+| `8.settings.feature` | 14 | Settings: dark mode, guest account section, Google sheet cancel, app version, daily reminder on/off (signed in) and no reminder for guests (T-005, T-006, T-008, T-016), data/account deletion (T-031; 8.7–8.10; 8.8 `@offline`; 8.10 uses the db `S-007` account), privacy policy link (T-037; 8.11–8.13), status bar icons (T-038; 8.14 `@night_mode`) | |
 | `7.offline.feature` | 7 | Offline screen (R1): launch, start a game; offline practice (R3-01): free hints, double-tap guard, win, loss, connection back | `@offline`; 7.3–7.6 turn the phone radios off (USB) |
-| **Total** | **67** | all signed off by the operator (9 on 2026-12-12; 2.7, 7.2 on 2026-12-13; 4.1–4.11, 5.1–5.5, 6.1–6.3, 8.1–8.4 on 2026-12-14; 5.6–5.8, 6.4, 7.3–7.6 and the `T-010`/`T-013` changes to 5.1, 5.3–5.5 on 2026-12-15; 7.7 on 2026-12-15; 4.12 on 2026-12-17; 5.9–5.11, 8.5, 8.6, 4.13, 4.14, 3.2, 4.15–4.17, 6.5 on 2026-12-18; 4.13, 4.14 rewritten for `T-029` on 2026-12-20; 1.2, 1.3, 2.8, 4.13, 4.14, 6.6–6.9, 8.7–8.10 on 2026-12-21) | run on the operator's phone (USB) <!-- R-COUNT --> |
+| **Total** | **71** | all signed off by the operator (9 on 2026-12-12; 2.7, 7.2 on 2026-12-13; 4.1–4.11, 5.1–5.5, 6.1–6.3, 8.1–8.4 on 2026-12-14; 5.6–5.8, 6.4, 7.3–7.6 and the `T-010`/`T-013` changes to 5.1, 5.3–5.5 on 2026-12-15; 7.7 on 2026-12-15; 4.12 on 2026-12-17; 5.9–5.11, 8.5, 8.6, 4.13, 4.14, 3.2, 4.15–4.17, 6.5 on 2026-12-18; 4.13, 4.14 rewritten for `T-029` on 2026-12-20; 1.2, 1.3, 2.8, 4.13, 4.14, 6.6–6.9, 8.7–8.10 on 2026-12-21; 8.11–8.14 on 2026-12-22) | run on the operator's phone (USB) <!-- R-COUNT --> |
 
 ---
 
@@ -83,7 +83,7 @@ appium-save-the-stickman/
 | `4.account.feature` · 4.1–4.17 | 17 | Account | Home (§10.1), Points (§10.2), Game (§10.5), notice (§10.4), logout dialog (§10.8), Settings (§10.9), nickname dialog (§10.10), Google sheet (system UI), email screen (§10.13) · `QaAccountService.js`, `NicknameDialog.js`, `EmailPage.js` · `T-003`, `T-004`, `T-007`, `T-008`, `T-018`, `T-020`; db `qa_set_nickname_changes` (S-005), `qa_clear_nickname` (S-006) |
 | `5.daily.feature` · 5.1–5.11 | 11 | Word of the day | Home card (§10.1), Game badge (§10.5), daily Result (§10.6), Ranking (§10.11), login dialog (§10.12), Settings (§10.9) · `DailyCard.js`, `QaAccountService.dailyStatus`/`seedStreak`, app log `files/forca.log`, notification shade, permission prompt (system UI) · `T-009`, `T-010`, `T-013`, `T-016` |
 | `6.ranking.feature` · 6.1–6.9 | 9 | Ranking | Home (§10.1), Ranking, turn card and history sheet (§10.11), login dialog (§10.12) · `RankingPage.js`, `QaAccountService.js` (`seedTurns`, `unseenTurns`) · `T-007`, `T-008`, `T-013`, `T-021`, `T-034` |
-| `8.settings.feature` · 8.1–8.10 | 10 | Settings | Settings (§10.9), delete dialog (§10.8) · `SettingsPage.js` · `T-005`, `T-006`, `T-008`, `T-016`, `T-031` |
+| `8.settings.feature` · 8.1–8.14 | 14 | Settings | Settings (§10.9), delete dialog (§10.8) · `SettingsPage.js` · `T-005`, `T-006`, `T-008`, `T-016`, `T-031`, `T-037`, `T-038` |
 | `7.offline.feature` · 7.1–7.7 | 7 | Offline | Offline (§10.3), Game (§10.5), practice Result (§10.6) · `OfflinePage.js`, `practicePack.js` (pack read from the APK) · `T-001`, `T-011`, `T-012`, `T-014` |
 
 ### 6.1 `1.home.feature` — Home
@@ -156,6 +156,10 @@ appium-save-the-stickman/
 | 8.8 | 81 | Confirming the deletion without a connection deletes nothing | `@offline` | app firewalled → confirm → "Sem conexão. Tente de novo.", stays on Settings; back online the same game is there (`T-031` (3)) |
 | 8.9 | 98 | A signed-in player sees what deleting the account erases and keeps it | — | QA account: "Apagar sua conta?" dialog texts → "Manter" → still signed in with 99 pts; never confirms |
 | 8.10 | 111 | A signed-in player deletes the account for good and starts over as a guest | — | `qa_recreate_account` → login with the disposable account → Settings shows its email → "Apagar conta" → "Conta apagada.", guest with 0 pts; `hadUser`/`hadProfile` false on the server (`T-031` (2)) |
+| 8.11 | 124 | A guest opens the privacy policy in the browser and comes back to the settings screen | — | `settings_button_privacy` above the version with no scroll → browser with the full policy address, app log `event settings privacy opened` → Back → Settings (`T-037` (1)) |
+| 8.12 | 134 | A signed-in player also sees the privacy policy link | — | QA login → Settings: same link and position (`T-037` (2)) |
+| 8.13 | 142 | The privacy policy link stays visible in dark mode | — | dark mode on: same link and position; readability by eye on the screenshot (`T-037` (3)) |
+| 8.14 | 151 | The status bar icons follow the app's dark mode on a phone in dark mode | `@night_mode` | phone dark: app light → `LIGHT_STATUS_BARS`, app dark → absent, light again → present (`T-038`) |
 
 ### 6.3d `5.daily.feature` — Word of the day
 | # | L: | Scenario | Tags | What it validates |
@@ -238,6 +242,8 @@ appium-save-the-stickman/
 | R2-05 daily polish: done card opens the Result without the board, one `daily_status` per Home return, locked card border | 5.4–5.6 | covered (border by eye on the attached screenshot) |
 | R4 streak: absent at 0, seeded 2 → card next bonus, day-3 win +10 inside the total | 5.1, 5.3, 5.5, 5.7, 5.8 | covered via db `S-003`; milestones 7/15/30/60 by the db's pgTAP |
 | R2 word of the day won (×2, position), nickname prompt, day turn 00:00 BRT | 5.8 | won ×2 + position covered (QA daily word PORTA-RETRATO, `S-003`); nickname prompt pending (needs a QA account without a nickname); day turn not automatable (`T-009` item 6) |
+| R6-03 privacy policy link | 8.11–8.13 | covered; "no browser" notice pending |
+| Status bar icons follow the app theme | 8.14 | covered |
 | R6-03 account/data deletion | 8.7–8.10 | covered (signed-in deletion with the disposable account, `S-007`) |
 | R6-06 forced update | 1.2, 1.3 | covered |
 | Anti-farm: win under 3 s without points | 2.8 | covered |

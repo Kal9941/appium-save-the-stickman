@@ -19,6 +19,7 @@ export const SETTINGS = {
   accountState: 'settings_text_account_state',
   logout: 'settings_button_logout',
   delete: 'settings_button_delete', // R6-03, `T-031`: guest and signed in
+  privacy: 'settings_button_privacy', // `T-037`: fixed footer, right above the version
   version: 'settings_text_version',
   // Daily-word reminder (app T-016, signed-in accounts only); the row carries `checked`, like the dark row.
   sectionNotify: 'settings_text_section_notify',

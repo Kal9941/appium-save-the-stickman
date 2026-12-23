@@ -5,7 +5,7 @@ import path from 'node:path'
 import { HomePage } from '../pages/HomePage.js'
 import { GamePage } from '../pages/GamePage.js'
 import { SettingsPage, SETTINGS, DELETE_DIALOG } from '../pages/SettingsPage.js'
-import { restoreNetwork } from '../support/device.js'
+import { hasLightStatusBar, restoreNetwork, setNightMode, shell } from '../support/device.js'
 import { QaAccountService, qaCredentials } from '../services/QaAccountService.js'
 import { launchApp, launchWithExtras, waitForStartScreen, killApp } from '../support/appLifecycle.js'
 import { loadEnv } from '../support/loadEnv.js'
@@ -285,4 +285,83 @@ Then('the account deleted notice is shown', async () => {
 Then('the disposable account no longer exists on the server', async function () {
   const { email, hadUser, hadProfile } = await QaAccountService.recreateDisposable()
   expect({ email, hadUser, hadProfile }).toEqual({ email: this.disposableEmail, hadUser: false, hadProfile: false })
+})
+
+// ---- 8.11 / 8.12 / 8.13 Privacy policy link (T-037)
+
+const POLICY_HOST = 'kal9941.github.io'
+const POLICY_URL = `https://${POLICY_HOST}/salve-o-boneco/privacidade/`
+
+Then('the privacy policy link is visible right above the version without scrolling', async () => {
+  // No scroll on purpose: the footer is fixed.
+  expect(await settings().labelOf(SETTINGS.privacy)).toBe('Política de privacidade')
+  const link = SettingsPage.bounds(await settings().attribute(SETTINGS.privacy, 'bounds'))
+  const version = SettingsPage.bounds(await settings().attribute(SETTINGS.version, 'bounds'))
+  expect(link.b).toBeLessThanOrEqual(version.t)
+  await evidence(`privacy-link-${Date.now()}`)
+})
+
+When('the player taps the privacy policy link', async () => {
+  await settings().tap(SETTINGS.privacy)
+})
+
+// Samsung Internet hides the page content from UiAutomator2 and shows only the host until its address bar is
+// tapped (dump 2026-12-22): the full address is the proof. Editing is closed again, so one Back leaves the page.
+Then('the browser shows the privacy policy page', async () => {
+  await driver.waitUntil(async () => (await driver.getCurrentPackage()) !== env.app.appPackage, {
+    timeout: 15000, interval: 500, timeoutMsg: 'the app did not leave for the browser within 15000ms',
+  })
+  const address = () => driver.$(`android=new UiSelector().className("android.widget.EditText").textContains("${POLICY_HOST}")`)
+  await address().waitForDisplayed({ timeout: 20000 })
+  await evidence('8.11-policy-page')
+  await address().click()
+  let url = ''
+  await driver.waitUntil(async () => {
+    url = await address().getText().catch(() => '')
+    return url.startsWith('https://')
+  }, { timeout: 10000, interval: 500 }).catch(() => {})
+  expect(url).toBe(POLICY_URL)
+  if (await driver.isKeyboardShown()) await driver.back()
+  if ((await address().getAttribute('focused')) === 'true') await driver.back()
+  await driver.waitUntil(async () => (await address().getAttribute('focused')) === 'false', {
+    timeout: 5000, interval: 250, timeoutMsg: 'the address bar is still being edited after 5000ms',
+  })
+})
+
+Then('the app logged that the privacy policy was opened', async () => {
+  const log = String(await shell(driver, 'run-as', [env.app.appPackage, 'cat', 'files/forca.log']))
+  expect(log).toMatch(/event settings privacy opened/)
+  expect(log).not.toMatch(/event settings privacy no_browser/)
+})
+
+When('the player goes back from the browser', async () => {
+  await driver.back()
+})
+
+Then('the settings screen is shown again with the privacy policy link', async () => {
+  await settings().waitUntilLoaded()
+  expect(await driver.getCurrentPackage()).toBe(env.app.appPackage)
+  expect(await settings().labelOf(SETTINGS.privacy)).toBe('Política de privacidade')
+})
+
+Then('the settings screen shows a signed-in account', async () => {
+  await settings().waitForVisible(SETTINGS.account)
+  expect(await settings().count(SETTINGS.guest)).toBe(0)
+})
+
+// ---- 8.14 The status bar icons follow the app's dark mode (T-038)
+
+Given('the phone is in dark mode and the app is reopened', async () => {
+  await setNightMode(driver, 'yes')
+  await killApp(driver)
+  await launchApp(driver)
+  expect(await waitForStartScreen(driver)).toBe('home_text_title')
+})
+
+Then(/^the status bar icons are (dark, for the light app|light, for the dark app)$/, async (icons) => {
+  const wanted = icons.startsWith('dark')
+  await driver.waitUntil(async () => (await hasLightStatusBar(driver)) === wanted, {
+    timeout: 5000, interval: 500, timeoutMsg: `the app window's LIGHT_STATUS_BARS is not ${wanted} within 5000ms`,
+  })
+  await evidence(`8.14-icons-${wanted ? 'dark' : 'light'}`)
 })

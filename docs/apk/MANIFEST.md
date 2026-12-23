@@ -294,3 +294,29 @@
 - Changes since previous APK:
   - (no new commits)
 - SHA-256: e0726dd06fb76ba7aef98275de705652a8b505907f6563333a061fb576c742b1
+
+## T-037_20261222-1617.apk
+- Commit: d2aaf56+dirty · Built: 2026-12-22 16:17 · Flavor: devDebug · versionName 0.9.1.4 · versionCode 29
+- Requests: T-037
+- Changes since previous APK:
+  - d2aaf56 docs(agents): adopt ACF v2.8.0 (#1)
+  - b723aa4 docs(agents): adopt ACF v2.7.0
+  - f458e65 docs(agents): record the first signed bundle and the store images
+  - d833f08 docs: record the first signed bundle for internal testing
+  - 32438c3 docs(store): add the Play Store listing images
+  - 9fca0f9 docs: close T-004 and record the Play Console app
+  - e977275 docs(agents): record T-036 passed on the reduced build
+  - be352a6 docs(agents): record T-034 and Q-008, T-036 blocked on a Google account
+  - 0831eda docs(agents): record T-035 passed and request T-036
+  - f5535dc chore(scripts): publish the reduced release build for the suite (T-035)
+- SHA-256: dfca4918f4f5025222f04bfd531ede0c8634d3098a785144fcea8aaae600faae
+
+## T-038_20261222-1705.apk
+- Commit: 8bfa7b7 · Built: 2026-12-22 17:06 · Flavor: devDebug · versionName 0.9.2.1 · versionCode 30
+- Requests: T-038
+- Changes since previous APK:
+  - 8bfa7b7 fix(theme): make the status bar icons follow the app theme
+  - 6a66ba9 docs(release): record the production Google sign-in check (#4)
+  - 44a36df feat(settings): add the privacy policy link (#3)
+  - 2055c2f docs(agents): adopt ACF v2.9.0 (#2)
+- SHA-256: 3f24b5a419a5892ec358fc9280cd9b5800e93b3b1ecfaa4bec557425c86685f3
