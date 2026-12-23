@@ -1,6 +1,6 @@
 # AGENTS.md — Agent Operating Rules · appium-save-the-stickman
 
-> **Updated:** 2026-12-22 · **ACF template:** v2.9.0, QA profile, with the operating rules of `appium-prime-visita-3` adapted (operator's decision, 2026-12-11) · **Stable anchors:** `[R-*]` = rule, `[F-*]` = flow — cite the anchor, never "item N". · **Always-check list:** §0 `[R-CHECK]`.
+> **Updated:** 2026-12-23 · **ACF template:** v2.10.0, QA profile, with the operating rules of `appium-prime-visita-3` adapted (operator's decision, 2026-12-11) · **Stable anchors:** `[R-*]` = rule, `[F-*]` = flow — cite the anchor, never "item N". · **Always-check list:** §0 `[R-CHECK]`.
 > **One home per fact:** test-writing and discipline rules → this file · architecture, layers, scenario inventory and coverage matrix → `PROJECT_CONTEXT.md` · status, backlog, findings `A-NNN`, decisions and the `T-NNN` queue → `ROADMAP.md` · what already happened → `LOGS.md`.
 > **How to read:** hot up to `<!-- end-hot -->` (the `init-project-context` skill reads only that); the rest is cold, opened on demand through the **Map** below. Section numbering is preserved on both sides.
 > **Purpose:** end-to-end Appium suite of the Android hangman game (`app-save-the-stickman`) against the real Supabase `dev` database (`db-save-the-stickman`). **This suite is who tests the app** (app `[R-APPIUMREQ]`). **Selector inventory:** `app-save-the-stickman/.agents/PROJECT_CONTEXT.md` §10 (single source — never copy the table here). **Fixed test data:** `db-save-the-stickman/.agents/PROJECT_CONTEXT.md` §9.
@@ -55,6 +55,7 @@ Operational discipline checklist, valid for **every** turn, even when the reques
 | Operator asks to **commit** (never commit otherwise, `[R-COMMITOK]`) | `[R-PUSH]`: commit on a branch, push, open the PR and merge by the policy of §6.3 in the same turn; never a commit straight on `main`. Only exception (operator, 2026-12-17): `gh-pages` carries the generated Allure report alone, pushed only by `npm run report:publish`, never code. |
 | Before **every** `git commit` | `[R-README]`: re-read the README "Status" section against `ROADMAP.md` §1–§2. |
 | Changed/created/renamed/removed a scenario, Page Object, step or support | `[R-SYNC]` in the **same turn**: `PROJECT_CONTEXT.md` (§6 inventory, counts) + `ROADMAP.md` (§1–§2) + `README.md`. |
+| Writing or changing a test count anywhere | `[R-COUNT]` §1.8: the line ends with `<!-- R-COUNT -->`; after a change, `Grep 'R-COUNT'` and update every anchored line in the same turn |
 | Writing a comment, doc or commit | `[R-COMMENT]`: English (Gherkin in English; app texts asserted in pt-BR as shown); `[R-COMMIT]`: Conventional Commits in English, **no AI attribution**. |
 | Touching `env.json`/`env.local.json`, and before every commit | `[R-PRIVATE]`: `env.json` only placeholders and paths (versioned); **secrets only in `env.local.json`** (git-ignored) — never a password or key in `.agents/`, README, log or message. |
 | First action of every session | `[R-START]`: run `init-project-context` before reading an issue, investigating or editing, even when the operator opens with a direct request |
@@ -110,7 +111,7 @@ Operational discipline checklist, valid for **every** turn, even when the reques
 | `R-ISOLATE` | Clean app per scenario (state reset + first-run dialogs); never reuse state between scenarios. A scenario needing data creates its own or uses the db's fixed data (§3.4). |
 | `R-POM` | Page Objects hold only selector + action (`BasePage.byTag`, `tap`, `type`…); never HTTP, mocks or contract assertions. Direct db reads (to check server state) live in `tests/services/` only. Assertions live in the step. |
 | `R-NAME` | Every scenario is `<group>.<index>` — group = file number (`1.game.feature` → `1.`), index sequential per file; the `.steps.js` carries the same number. New scenario = next free index **at the end** (never renumber). |
-| `R-COUNT` | One per test case: each `Scenario` and each `Examples` row; never runs or devices. |
+| `R-COUNT` | One per test case: each `Scenario` and each `Examples` row; never runs or devices. Every line that states the count carries its anchor (§1.8). |
 | `R-WAIT` | No magic wait: `driver.pause(ms)` forbidden as synchronization (only inside a polling loop with an explicit exit condition); always wait for a condition (`waitForDisplayed`, `waitUntil`). |
 | `R-EVID` | Failure diagnosis order: consolidated log → classified record (`errorHandler` category) → app log (`<scenario>.logcat.txt`) → UI dump (a dump under ~1.5 KB is suspicious: wrong/empty screen or crash) → screenshot → video (`<scenario>.mp4`). |
 | `R-CRIT` / `R-PLAN` | Assess suggestions critically; architecture changes (layer, dependency, per-platform config) only with explicit approval. Pre-authorized: docs sync, removing my own signed-off isolation, opening `A`/`Q`/`S`. |
@@ -138,7 +139,7 @@ Operational discipline checklist, valid for **every** turn, even when the reques
 - The emulator, Appium port 4723 and `tests/reports/error-categories.json` are shared. Before running: `adb devices` and port 4723 free; another active session → stop and warn, never kill it. The app's session never installs on this emulator (app `[R-APK]`). Reports are namespaced by `SESSION_LABEL`; `allure-results` and `error-categories.json` are append-only.
 
 ### 1.5 Documentation sync `[R-SYNC]`
-- Scenario/Page Object/step/support change → same turn: `PROJECT_CONTEXT.md` §6 (inventory, generated by `npm run inventory` once it exists) and §8 (coverage), `ROADMAP.md` §1–§2, README. Check the `<group>.<index>` sets 1:1 on the three sides by `grep`. The app's selector inventory is never copied here.
+- Scenario/Page Object/step/support change → same turn: `PROJECT_CONTEXT.md` §6 (inventory, generated by `npm run inventory` once it exists) and §8 (coverage), `ROADMAP.md` §1–§2, README; for the count, every line `Grep 'R-COUNT'` finds (§1.8). Check the `<group>.<index>` sets 1:1 on the three sides by `grep`. The app's selector inventory is never copied here.
 - Closed request (`[R-QUEUE]`) → stays in the queue until the requester adds `- **Ack:** YYYY-MM-DD` (its monitor must see the closing status); then it leaves `ROADMAP.md` as 1 line in `LOGS.md` §1 (`<ID> (<origin>) · <status>: <result>`). `ROADMAP.md` §1 lists only open or unacknowledged requests.
 
 ### 1.6 Isolation lifecycle `[R-ONLY]`
@@ -151,7 +152,10 @@ Operational discipline checklist, valid for **every** turn, even when the reques
 - Every tag declares in the same commit: who isolated it and why (comment above), removal condition and owner. `@skip` needs a reason and a re-enable condition (`[SKIP]` in `ROADMAP.md` §1).
 
 ### 1.8 Canonical count `[R-COUNT]`
-- Same number in `PROJECT_CONTEXT.md` §1, `ROADMAP.md` §1 and the README; one per test case (each `Scenario` and each `Examples` row).
+- **Scope:** every automated test of the repository, one per test case (each `Scenario` and each `Examples` row). Today there is one type, E2E, so the table has one row per feature; a second type (e.g. unit tests of the scripts) enters the total, with a `Subtotal <type>` row for each type. What is not a test stays out of the table.
+- **Source:** the Total row of `PROJECT_CONTEXT.md` §1; `ROADMAP.md` §1 and the README state the same number.
+- **Anchors:** a line that states the total, in any `.md`, ends with `<!-- R-COUNT -->` (in a table, inside the last cell); one that states the count of a feature or type, when it must follow the source, with `<!-- R-COUNT: <row label> -->`. New mention = its anchor in the same edit; never in a code block or `package.json`. `LOGS.md` keeps the number of its day, with no anchor.
+- After creating or removing a scenario: recount in the `.feature` files, then update every line `Grep 'R-COUNT'` finds. The docs lint compares the documents with each other, not with the code.
 
 ---
 
@@ -291,7 +295,7 @@ Operational discipline checklist, valid for **every** turn, even when the reques
 - The emulator and port 4723 are a single resource (`[R-MULTI]`); never remove someone else's isolation.
 
 ## 7. Public README standard `[R-README]`
-- Same standard as the other repositories of Kal9941 (`playwright-e2e-suite/.agents/AGENTS.md` §7 is the reference): title, badges, summary line `> **<N> tests**`, fixed section order, author block, license line. Status section checked before every commit (§0).
+- Same standard as the other repositories of Kal9941 (`playwright-e2e-suite/.agents/AGENTS.md` §7 is the reference): title, badges, summary line `> **<N> tests**`, fixed section order, author block, license line. The lines with the count carry the `[R-COUNT]` anchor (§1.8). Status section checked before every commit (§0).
 
 ### 7.1 Status board `[R-CHECKLIST]`
 One monospaced code block, read on the spot: `BACKLOG` (`ROADMAP.md` §2) · `REQUESTS FROM THE APP (T)` (§6) · `FINDINGS (A)` (§4) · `REQUESTS TO THE APP (Q)` (status from app §7) · `REQUESTS TO THE DB (S)` (status from db §6) · `REPOSITORY`. Two columns `✅ DONE` / `⏳ PENDING`; request blocks with one `✅` and one `⏳` line, items `ID name` separated by ` · `; title `CHECKLIST · YYYY-MM-DD`; fits one screen.
