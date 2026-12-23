@@ -320,3 +320,17 @@
   - 44a36df feat(settings): add the privacy policy link (#3)
   - 2055c2f docs(agents): adopt ACF v2.9.0 (#2)
 - SHA-256: 3f24b5a419a5892ec358fc9280cd9b5800e93b3b1ecfaa4bec557425c86685f3
+
+## T-039_20261223-1904.apk
+- Commit: 0c9eb61 · Built: 2026-12-23 19:04 · Flavor: devDebug · versionName 0.10.0.1 · versionCode 31
+- Requests: T-039
+- Changes since previous APK:
+  - 0c9eb61 feat(ranking): report and hide nicknames, terms of use (#12)
+  - a83427b docs(ranking): add the nickname report plan (#11)
+  - 659a498 docs(ranking): add the nickname report design (#10)
+  - 051f458 docs(release): close the Play policy compliance item (#9)
+  - 912f41a chore(agents): adopt ACF v2.11.0 (#8)
+  - f5aa071 docs(agents): anchor the test counts and adopt ACF v2.10.0 (#7)
+  - b211e2e docs(release): record the closed test prerequisites (#6)
+  - 1900633 fix(theme): make the status bar icons follow the app theme (#5)
+- SHA-256: 124bdec3e7516b078aff485b1f296f474d4348e4f29b4b1ff84ec1f0a5fbd902

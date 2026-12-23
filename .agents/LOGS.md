@@ -5,6 +5,10 @@
 
 ## 1. Validations and increments
 > One line per event, most recent first: `- <YYYY-MM-DD> (<session>) · <scenario/identifiers> · request · result`.
+- 2026-12-23 (Appium) · T-039 (app) · passed: 4.10, 4.15–4.18, 6.1, 6.2, 6.10–6.15 on the A25 (`T-039_20261223-1904.apk`); acknowledged by the app. Not validated: daily report limit (`JF024`).
+- 2026-12-23 (Appium) · 6.10–6.15 · `T-039` items 1–4, 6, 7 · signed off by the operator; 2 green isolated runs each; seen red once with a wrong expected value, except 6.13 (same row check as 6.10).
+- 2026-12-23 (Appium) · 4.18 · `T-039` item 5 · signed off by the operator; the browser address helper is now shared with 8.11, re-run green once.
+- 2026-12-23 (Appium) · S-009 (db) · done: `qa_seed_reports` called through the API with the QA account in the three states (6.10–6.15); acknowledged.
 - 2026-12-23 (Appium - app) · new 2.9, 2.10, 2.11, 5.12 `@wip` · operator request · passed on the A25 (USB, `T-038_20261222-1705.apk`), each seen red once with a wrong expected value. 2.9 red once: race in `GamePage.guess`, fixed (one page source per poll), then green 3x.
 - 2026-12-23 (Appium - app) · `wdio.shared.conf.js` · operator's OK · an error in `onPrepare` (APK, database) now stops the run; checked with a missing APK (exit 1, no scenario run) and 2.10 green.
 - 2026-12-23 (Appium - app) · 2.9, 2.10, 2.11, 5.12, 8.15 · operator "aprovados" · signed off; `@wip` removed.

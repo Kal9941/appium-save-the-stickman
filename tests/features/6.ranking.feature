@@ -98,3 +98,88 @@ Feature: Ranking
     And the turn card is closed with the weekly tab selected
     When the player leaves the ranking and opens it again
     Then no turn card is shown again
+
+  # T-039 item 1.
+  Scenario: 6.10 Hiding a player masks the nickname only and showing the player brings it back
+    Given the QA account has 99 points, a nickname and won the word of the day on the last 2 days
+    And another QA player with points today is in the ranking
+    And the app is launched with the QA login
+    And the home screen shows the QA account's level and 99 points
+    And the player opens the ranking
+    When the player opens the options of the other QA player
+    Then the player sheet shows the nickname and the position in today's ranking
+    When the player hides the other QA player
+    Then the player hidden notice is shown
+    And the other QA player's row reads "Jogador oculto" with the same position and points
+    When the player opens the options of the other QA player
+    And the player shows the other QA player again
+    Then the player shown again notice is shown
+    And the other QA player's row reads the nickname with the same position and points
+
+  # T-039 item 2.
+  Scenario: 6.11 Cancelling a report changes nothing and confirming it hides the player
+    Given the QA account has 99 points, a nickname and won the word of the day on the last 2 days
+    And another QA player with points today is in the ranking
+    And the app is launched with the QA login
+    And the home screen shows the QA account's level and 99 points
+    And the player opens the ranking
+    When the player opens the options of the other QA player
+    And the player asks to report the nickname
+    Then the report dialog explains what happens to the nickname
+    When the player cancels the report
+    Then the other QA player's row reads the nickname with the same position and points
+    When the player opens the options of the other QA player
+    And the player asks to report the nickname
+    And the player confirms the report
+    Then the report sent notice is shown
+    And the other QA player's row reads "Jogador oculto" with the same position and points
+
+  # T-039 item 3.
+  Scenario: 6.12 The own row in the list has no options button
+    Given the QA account has 99 points, a nickname and won the word of the day on the last 2 days
+    And another QA player with points today is in the ranking
+    And the app is launched with the QA login
+    And the home screen shows the QA account's level and 99 points
+    When the player opens the ranking
+    Then the other QA player's row has the options button and the own row has none
+
+  # T-039 item 4.
+  @offline
+  Scenario: 6.13 Reporting without a connection warns and leaves the row unchanged
+    Given the QA account has 99 points, a nickname and won the word of the day on the last 2 days
+    And another QA player with points today is in the ranking
+    And the app is launched with the QA login
+    And the home screen shows the QA account's level and 99 points
+    And the player opens the ranking
+    When the player opens the options of the other QA player
+    And the player asks to report the nickname
+    And the device loses its connection
+    And the player confirms the report
+    Then the offline notice is shown
+    And the other QA player's row reads the nickname with the same position and points
+
+  # T-039 item 6.
+  Scenario: 6.14 A nickname reported by three players reads as under review with no options button
+    Given the QA account has 99 points, a nickname and won the word of the day on the last 2 days
+    And another QA player with points today was reported by three players
+    And the app is launched with the QA login
+    And the home screen shows the QA account's level and 99 points
+    When the player opens the ranking
+    Then the other QA player's row reads "Apelido em análise" with the same position and points
+    And the other QA player's row has no options button
+
+  # T-039 item 7.
+  Scenario: 6.15 A refused nickname asks for a new one once per visit and saving it keeps the points
+    Given the QA account has 99 points, a nickname and won the word of the day on the last 2 days
+    And the QA account's nickname was refused
+    And the app is launched with the QA login
+    And the home screen shows the QA account's level and 99 points
+    When the player with a refused nickname opens the ranking
+    Then the nickname dialog says the nickname was removed
+    When the player chooses not now in the nickname dialog
+    Then the nickname dialog does not open again during the visit
+    When the player leaves the ranking and opens it again without a nickname
+    Then the nickname dialog says the nickname was removed
+    When the player submits a free nickname
+    Then the nickname saved notice is shown
+    And the daily ranking shows the own row with the new nickname and the same points

@@ -4,12 +4,12 @@
 
 ## 1. Status
 - **Phase:** running — framework built (`P0-01`, 2026-12-12); scenarios run on the operator's phone over USB with the immutable `T-NNN` APKs in `docs/apk/` since `T-001` (2026-12-13). The dedicated AVD (`P0-02`) is still pending, so `P0-01` stays open by its own criterion (§8).
-- **77 scenarios** (1.1–1.3 · 2.1–2.11, 2.11 with 2 examples · 3.1–3.2 · 4.1–4.17 · 5.1–5.12 · 6.1–6.9 · 7.1–7.7 · 8.1–8.15) — same source as `PROJECT_CONTEXT.md` §1. Active `@wip`/`@skip`: none; all 77 signed off. <!-- R-COUNT -->
+- **84 scenarios** (1.1–1.3 · 2.1–2.11, 2.11 with 2 examples · 3.1–3.2 · 4.1–4.18 · 5.1–5.12 · 6.1–6.15 · 7.1–7.7 · 8.1–8.15) — same source as `PROJECT_CONTEXT.md` §1. Active `@wip`/`@skip`: none; all 84 signed off. <!-- R-COUNT -->
 - **Device for now (operator, 2026-12-12):** the operator's phone over **USB** (`DEVICE_UDID=<usb-serial>`), installing the `T-NNN` APK from `docs/apk/` (`[R-APK]`), until the AVD (`P0-02`) exists.
 - **Queues** (open or unacknowledged only; closed requests in `LOGS.md` §1):
   - `T-NNN` received (§6): none open
-  - `Q-NNN` sent (app §7): `Q-008` done, acknowledged 2026-12-21 · `S-NNN` sent (db §6): `S-008` done, acknowledged 2026-12-21.
-- **Last commit:** 2026-12-23, backlog cleanup; before it `7e0dec4`, Appium features in use and Allure button (README).
+  - `Q-NNN` sent (app §7): `Q-008` done, acknowledged 2026-12-21 · `S-NNN` sent (db §6): `S-008` done, acknowledged 2026-12-21; `S-009` done, acknowledged 2026-12-23.
+- **Last commit:** 2026-12-23, `T-039` scenarios (report and hide nicknames, terms of use); before it `3bdeedd`, known-word, nickname and no browser scenarios.
 - **Repository:** branch `main`, first commit 2026-12-12 (framework + 9 scenarios + README); remote `origin` = github.com/Kal9941/appium-save-the-stickman (public; renamed from `appium-jogo-forca`).
 
 ---
@@ -60,7 +60,7 @@
 > - **Status (this session):** `open` → `in triage` → `running` → `passed on YYYY-MM-DD (scenario N.M, APK …)` | `failed: A-NNN` | `blocked: reason`.
 
 ### Requests
-(none open)
+- (none open; closed and acknowledged requests are in `LOGS.md` §1)
 
 ## 8. Backlog item details
 

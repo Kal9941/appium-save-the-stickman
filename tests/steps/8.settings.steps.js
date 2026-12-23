@@ -5,7 +5,7 @@ import path from 'node:path'
 import { HomePage } from '../pages/HomePage.js'
 import { GamePage } from '../pages/GamePage.js'
 import { SettingsPage, SETTINGS, DELETE_DIALOG } from '../pages/SettingsPage.js'
-import { disableBrowsers, hasLightStatusBar, listBrowsers, restoreNetwork, setNightMode, shell } from '../support/device.js'
+import { disableBrowsers, hasLightStatusBar, listBrowsers, openedBrowserUrl, restoreNetwork, setNightMode, shell } from '../support/device.js'
 import { QaAccountService, qaCredentials } from '../services/QaAccountService.js'
 import { launchApp, launchWithExtras, waitForStartScreen, killApp } from '../support/appLifecycle.js'
 import { loadEnv } from '../support/loadEnv.js'
@@ -305,27 +305,8 @@ When('the player taps the privacy policy link', async () => {
   await settings().tap(SETTINGS.privacy)
 })
 
-// Samsung Internet hides the page content from UiAutomator2 and shows only the host until its address bar is
-// tapped (dump 2026-12-22): the full address is the proof. Editing is closed again, so one Back leaves the page.
 Then('the browser shows the privacy policy page', async () => {
-  await driver.waitUntil(async () => (await driver.getCurrentPackage()) !== env.app.appPackage, {
-    timeout: 15000, interval: 500, timeoutMsg: 'the app did not leave for the browser within 15000ms',
-  })
-  const address = () => driver.$(`android=new UiSelector().className("android.widget.EditText").textContains("${POLICY_HOST}")`)
-  await address().waitForDisplayed({ timeout: 20000 })
-  await evidence('8.11-policy-page')
-  await address().click()
-  let url = ''
-  await driver.waitUntil(async () => {
-    url = await address().getText().catch(() => '')
-    return url.startsWith('https://')
-  }, { timeout: 10000, interval: 500 }).catch(() => {})
-  expect(url).toBe(POLICY_URL)
-  if (await driver.isKeyboardShown()) await driver.back()
-  if ((await address().getAttribute('focused')) === 'true') await driver.back()
-  await driver.waitUntil(async () => (await address().getAttribute('focused')) === 'false', {
-    timeout: 5000, interval: 250, timeoutMsg: 'the address bar is still being edited after 5000ms',
-  })
+  expect(await openedBrowserUrl(driver, POLICY_HOST, () => evidence('8.11-policy-page'))).toBe(POLICY_URL)
 })
 
 Then('the app logged that the privacy policy was opened', async () => {
