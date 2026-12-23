@@ -158,3 +158,13 @@ Feature: Settings
     When the player toggles dark mode
     Then dark mode is off
     And the status bar icons are dark, for the light app
+
+  # T-037: every browser of the phone is off during the scenario and back on right after it.
+  @no_browser
+  Scenario: 8.15 The privacy policy link warns when the phone has no browser
+    Given the app is open on the home screen
+    And the phone has no browser
+    When the player opens the settings screen
+    And the player taps the privacy policy link with no browser
+    Then the no browser notice is shown
+    And the app logged that there was no browser and the settings screen is still shown

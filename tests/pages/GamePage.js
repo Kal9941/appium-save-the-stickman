@@ -30,8 +30,9 @@ export const HINT_DIALOG = {
   cancel: 'hint_button_cancel',
 }
 
-// First tag of the screen the game navigates to when it ends (Level up comes before Result).
-const END_SCREENS = ['result_text_title', 'levelup_text_level']
+// First tag of the screen the game navigates to when it ends (Level up comes before Result). A daily win without a
+// nickname opens the nickname dialog on arrival, and the dump then has only the dialog, not the Result (5.12).
+const END_SCREENS = ['result_text_title', 'levelup_text_level', 'nickname_text_title']
 
 export class GamePage extends BasePage {
   async waitUntilLoaded() {
@@ -58,24 +59,31 @@ export class GamePage extends BasePage {
     return this.isEnabled(GAME.key(letter))
   }
 
-  async endScreenShown() {
-    for (const tag of END_SCREENS) if ((await this.count(tag)) > 0) return true
-    return false
+  // Attributes of the first node with the tag in a page source, or null.
+  static nodeIn(source, tag) {
+    const node = source.split('<').find((part) => part.includes(` resource-id="${tag}"`))
+    if (!node) return null
+    return Object.fromEntries([...node.matchAll(/([\w-]+)="([^"]*)"/g)].map((m) => [m[1], m[2]]))
   }
 
   // Taps a letter and waits for the server's answer: the key disabled and either one error spent or
   // letters revealed — or the game over screen. Returns what changed; never decides the assertion.
+  // Each poll reads ONE page source: with a call per element, a game that ended between two reads left the next
+  // one waiting for a gone element until the timeout (2.9 on the A25, 2026-12-23).
   async guess(letter) {
     const errorsBefore = await this.errorsLeft()
     const hiddenBefore = GamePage.hiddenCount(await this.wordDescription())
     await this.tap(GAME.key(letter))
     let outcome = null
     await this.driver.waitUntil(async () => {
-      if (await this.endScreenShown()) { outcome = { letter, ended: true }; return true }
-      const keys = await this.driver.$$(BasePage.selector(GAME.key(letter)))
-      if (keys.length === 0 || (await keys[0].getAttribute('enabled')) === 'true') return false
-      const errorsAfter = await this.errorsLeft()
-      const hiddenAfter = GamePage.hiddenCount(await this.wordDescription())
+      const screen = await this.driver.getPageSource()
+      if (END_SCREENS.some((tag) => GamePage.nodeIn(screen, tag))) { outcome = { letter, ended: true }; return true }
+      const key = GamePage.nodeIn(screen, GAME.key(letter))
+      const errors = GamePage.nodeIn(screen, GAME.errorsLeft)
+      const word = GamePage.nodeIn(screen, GAME.word)
+      if (!key || !errors || !word || key.enabled === 'true') return false
+      const errorsAfter = parseInt(errors.text, 10)
+      const hiddenAfter = GamePage.hiddenCount(word['content-desc'])
       if (errorsAfter === errorsBefore && hiddenAfter === hiddenBefore) return false
       outcome = {
         letter, ended: false, errorsBefore, errorsAfter, hiddenBefore, hiddenAfter,

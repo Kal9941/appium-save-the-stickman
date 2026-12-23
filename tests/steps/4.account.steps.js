@@ -375,6 +375,7 @@ Then('the home screen says the player plays with the new nickname', async functi
 // The Credential Manager sheet is system UI (`com.google.android.gms`): no app tag, so its own resource-ids
 // (dump 2026-12-14). The first account row is the device's Google account — never an email in the suite.
 const GOOGLE_ACCOUNT_ROW = 'id=com.google.android.gms:id/account_name'
+const GOOGLE_CONSENT_BUTTON = 'id=com.google.android.gms:id/agree_and_share_button'
 
 When('the guest with 0 points signs in with the device\'s Google account from the home screen', async function () {
   this.accountProvider = 'google'
@@ -388,9 +389,21 @@ When('the guest with 0 points signs in with the device\'s Google account from th
   const account = await driver.$(GOOGLE_ACCOUNT_ROW)
   await account.waitForDisplayed({ timeout: 15000 })
   await account.click()
-  await driver.waitUntil(async () => (await driver.getCurrentPackage()) !== GOOGLE_SHEET_PACKAGE, {
-    timeout: 30000, interval: 500, timeoutMsg: 'Google sheet still in front 30000ms after picking the account',
-  })
+  // First sign-in of an account with this app: Google asks to share its name, e-mail and photo. That is the account
+  // owner's decision, so the suite accepts only with `GOOGLE_CONSENT=1` (once per account).
+  let consentAsked = false
+  await driver.waitUntil(async () => {
+    if ((await driver.getCurrentPackage()) !== GOOGLE_SHEET_PACKAGE) return true
+    const [agree] = await driver.$$(GOOGLE_CONSENT_BUTTON)
+    if (!agree || consentAsked) return false
+    consentAsked = true
+    if (process.env.GOOGLE_CONSENT !== '1') return true
+    await agree.click()
+    return false
+  }, { timeout: 30000, interval: 500, timeoutMsg: 'Google sheet still in front 30000ms after picking the account' })
+  if (consentAsked && process.env.GOOGLE_CONSENT !== '1') {
+    throw new Error('google_consent_needed: first sign-in of this Google account with the app; with its owner\'s OK, run once with GOOGLE_CONSENT=1')
+  }
 })
 
 Then('the account connected notice is shown', async () => {

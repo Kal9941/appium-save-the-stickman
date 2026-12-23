@@ -20,14 +20,14 @@ End-to-end Appium suite of the Android hangman game `app-save-the-stickman`, aga
 | Feature | Scenarios | Scope | Notes |
 |---|---|---|---|
 | `1.home.feature` | 3 | Home (guest), forced update screen (1.2, 1.3) | `T-030`; dev extra `qa_min_version` |
-| `2.game.feature` | 8 | Game, hints, loss, resume (back, app kill), win under 3 s without points (2.8) | `T-026`; level up not written |
+| `2.game.feature` | 12 | Game, hints, loss, resume (back, app kill), win under 3 s without points (2.8), win with breakdown + level up (2.9), accented reveal (2.10), hint limit L4/L5 (2.11, 2 examples) | `T-026`; QA words `S-001` |
 | `3.levels.feature` | 2 | Points and levels, scoring help (example and sections from the config) | `T-019` |
 | `4.account.feature` | 17 | dev QA login / QA guest (D-36), account UI and sign-out (T-004), nickname, nickname filter, Google sign-in, no email entry point (D-56; 4.13/4.14), one free nickname change then paid, first nickname choice | `T-003`…`T-008`, `T-015`, `T-018`, `T-020`, `T-029`; needs `qa.*` in `env.local.json`; 4.8 `@offline` |
-| `5.daily.feature` | 11 | Word of the day: card available / in progress / done, daily game badge, lost and won daily Result, guest lock, streak (0, seeded 2 → day-3 bonus), one `daily_status` per Home return, daily reminder (`qa_notify` shown / skipped, notification opens Home), notification permission asked once | `T-009`, `T-010`, `T-013`, `T-016`; QA word PORTA-RETRATO + `qa_seed_streak` (db `S-003`) |
+| `5.daily.feature` | 12 | Word of the day: card available / in progress / done, daily game badge, lost and won daily Result, guest lock, streak (0, seeded 2 → day-3 bonus), one `daily_status` per Home return, daily reminder (`qa_notify` shown / skipped, notification opens Home), notification permission asked once, nickname prompt after a win (5.12) | `T-009`, `T-010`, `T-013`, `T-016`; QA word PORTA-RETRATO + `qa_seed_streak` (db `S-003`) |
 | `6.ranking.feature` | 9 | Ranking: daily/weekly/monthly points with own row, quick tab switching, portrait when turned, guest login dialog, own history sheet, turn card of a closed day/week (6.6–6.9) | `T-007`, `T-008`, `T-013`, `T-021`, `T-024`, `T-034`; db `qa_seed_turns` (S-008) |
-| `8.settings.feature` | 14 | Settings: dark mode, guest account section, Google sheet cancel, app version, daily reminder on/off (signed in) and no reminder for guests (T-005, T-006, T-008, T-016), data/account deletion (T-031; 8.7–8.10; 8.8 `@offline`; 8.10 uses the db `S-007` account), privacy policy link (T-037; 8.11–8.13), status bar icons (T-038; 8.14 `@night_mode`) | |
+| `8.settings.feature` | 15 | Settings: dark mode, guest account section, Google sheet cancel, app version, daily reminder on/off (signed in) and no reminder for guests (T-005, T-006, T-008, T-016), data/account deletion (T-031; 8.7–8.10; 8.8 `@offline`; 8.10 uses the db `S-007` account), privacy policy link (T-037; 8.11–8.13; no browser 8.15 `@no_browser`), status bar icons (T-038; 8.14 `@night_mode`) | |
 | `7.offline.feature` | 7 | Offline screen (R1): launch, start a game; offline practice (R3-01): free hints, double-tap guard, win, loss, connection back | `@offline`; 7.3–7.6 turn the phone radios off (USB) |
-| **Total** | **71** | all signed off by the operator (9 on 2026-12-12; 2.7, 7.2 on 2026-12-13; 4.1–4.11, 5.1–5.5, 6.1–6.3, 8.1–8.4 on 2026-12-14; 5.6–5.8, 6.4, 7.3–7.6 and the `T-010`/`T-013` changes to 5.1, 5.3–5.5 on 2026-12-15; 7.7 on 2026-12-15; 4.12 on 2026-12-17; 5.9–5.11, 8.5, 8.6, 4.13, 4.14, 3.2, 4.15–4.17, 6.5 on 2026-12-18; 4.13, 4.14 rewritten for `T-029` on 2026-12-20; 1.2, 1.3, 2.8, 4.13, 4.14, 6.6–6.9, 8.7–8.10 on 2026-12-21; 8.11–8.14 on 2026-12-22) | run on the operator's phone (USB) <!-- R-COUNT --> |
+| **Total** | **77** | all signed off by the operator (9 on 2026-12-12; 2.7, 7.2 on 2026-12-13; 4.1–4.11, 5.1–5.5, 6.1–6.3, 8.1–8.4 on 2026-12-14; 5.6–5.8, 6.4, 7.3–7.6 and the `T-010`/`T-013` changes to 5.1, 5.3–5.5 on 2026-12-15; 7.7 on 2026-12-15; 4.12 on 2026-12-17; 5.9–5.11, 8.5, 8.6, 4.13, 4.14, 3.2, 4.15–4.17, 6.5 on 2026-12-18; 4.13, 4.14 rewritten for `T-029` on 2026-12-20; 1.2, 1.3, 2.8, 4.13, 4.14, 6.6–6.9, 8.7–8.10 on 2026-12-21; 8.11–8.14 on 2026-12-22; 2.9–2.11, 5.12, 8.15 on 2026-12-23) | run on the operator's phone (USB) <!-- R-COUNT --> |
 
 ---
 
@@ -45,7 +45,7 @@ appium-save-the-stickman/
 ├── tests/services/QaAccountService.js   QA sign-in + `qa_reset_player` (the only HTTP write)
 ├── scripts/check-db.mjs   `npm run db:check`: dev database reachable + anonymous sign-ins on
 ├── scripts/publish-report.mjs   `npm run report:publish`: one run's Allure report → `gh-pages` (text only, privacy gate)
-├── wdio.shared.conf.js    hooks: onPrepare (db check → APK select/verify/install/clear) · beforeScenario (evidence start → clearApp → launch → start screen) · afterScenario (evidence stop: video + logcat kept on failure → failure artifacts, @offline/@clock restore)
+├── wdio.shared.conf.js    hooks: onPrepare (db check → APK select/verify/install/clear) · beforeScenario (evidence start → clearApp → launch → start screen) · afterScenario (evidence stop: video + logcat kept on failure → failure artifacts, @offline/@clock/@night_mode/@no_browser restore) · onComplete (stops `io.appium.settings`)
 ├── wdio.android.conf.js   UiAutomator2 capabilities (appPackage com.kal9941.forca.dev, noReset — the framework resets)
 ├── env.json / env.local.json
 └── tests/
@@ -78,12 +78,12 @@ appium-save-the-stickman/
 | Feature file | Scenarios | Area | App screens · `T-NNN` |
 |---|---|---|---|
 | `1.home.feature` · 1.1–1.3 | 3 | Home | Home (§10.1), Update required (§10.15) · `HomePage.js`, `UpdatePage.js` · `T-030` |
-| `2.game.feature` · 2.1–2.8 | 8 | Game | Game + hint dialog (§10.5), Result (§10.6) · `GamePage.js`, `ResultPage.js` · `T-026` |
+| `2.game.feature` · 2.1–2.11 | 12 | Game | Game + hint dialog (§10.5), Result (§10.6), Level up (§10.7) · `GamePage.js`, `ResultPage.js`, `LevelUpPage.js` · `T-026` |
 | `3.levels.feature` · 3.1–3.2 | 2 | Points and levels | Points (§10.2), scoring help (§10.14) · `PointsPage.js`, `ScoringHelpPage.js` · `T-019` |
 | `4.account.feature` · 4.1–4.17 | 17 | Account | Home (§10.1), Points (§10.2), Game (§10.5), notice (§10.4), logout dialog (§10.8), Settings (§10.9), nickname dialog (§10.10), Google sheet (system UI), email screen (§10.13) · `QaAccountService.js`, `NicknameDialog.js`, `EmailPage.js` · `T-003`, `T-004`, `T-007`, `T-008`, `T-018`, `T-020`; db `qa_set_nickname_changes` (S-005), `qa_clear_nickname` (S-006) |
-| `5.daily.feature` · 5.1–5.11 | 11 | Word of the day | Home card (§10.1), Game badge (§10.5), daily Result (§10.6), Ranking (§10.11), login dialog (§10.12), Settings (§10.9) · `DailyCard.js`, `QaAccountService.dailyStatus`/`seedStreak`, app log `files/forca.log`, notification shade, permission prompt (system UI) · `T-009`, `T-010`, `T-013`, `T-016` |
+| `5.daily.feature` · 5.1–5.12 | 12 | Word of the day | Home card (§10.1), Game badge (§10.5), daily Result (§10.6), Ranking (§10.11), login dialog (§10.12), Settings (§10.9) · `DailyCard.js`, `QaAccountService.dailyStatus`/`seedStreak`, app log `files/forca.log`, notification shade, permission prompt (system UI) · `T-009`, `T-010`, `T-013`, `T-016` |
 | `6.ranking.feature` · 6.1–6.9 | 9 | Ranking | Home (§10.1), Ranking, turn card and history sheet (§10.11), login dialog (§10.12) · `RankingPage.js`, `QaAccountService.js` (`seedTurns`, `unseenTurns`) · `T-007`, `T-008`, `T-013`, `T-021`, `T-034` |
-| `8.settings.feature` · 8.1–8.14 | 14 | Settings | Settings (§10.9), delete dialog (§10.8) · `SettingsPage.js` · `T-005`, `T-006`, `T-008`, `T-016`, `T-031`, `T-037`, `T-038` |
+| `8.settings.feature` · 8.1–8.15 | 15 | Settings | Settings (§10.9), delete dialog (§10.8) · `SettingsPage.js` · `T-005`, `T-006`, `T-008`, `T-016`, `T-031`, `T-037`, `T-038` |
 | `7.offline.feature` · 7.1–7.7 | 7 | Offline | Offline (§10.3), Game (§10.5), practice Result (§10.6) · `OfflinePage.js`, `practicePack.js` (pack read from the APK) · `T-001`, `T-011`, `T-012`, `T-014` |
 
 ### 6.1 `1.home.feature` — Home
@@ -104,6 +104,9 @@ appium-save-the-stickman/
 | 2.6 | 49 | Leaving a game and playing again resumes the same game | — | back → play: same category, errors and hidden count; guessed key still disabled (D-18) |
 | 2.7 | 57 | Killing the app mid-game and playing again resumes the same game | — | `terminateApp` (storage kept) → relaunch → Home → play: same category, errors and hidden count; guessed key still disabled (D-18, `T-001` item 6) |
 | 2.8 | 66 | A win in under three seconds shows the too fast text and gives no points | — | QA word BALÃO won in one W3C action by key coordinates → "Acertou!", `result_text_no_score` too-fast text, no `result_text_total`, Home still 99 pts (`T-026`); a slow guess (network) → a new game, up to 3 |
+| 2.9 | 75 | A win that reaches the next level shows the level up screen and the score breakdown | — | QA 99 pts, BALÃO with 1 hint + 1 miss, never under 3 s → Level up (level, word mix from `level_config`) → Result rows and total computed from `game_rules`/`difficulty_points` → Home with the new total and level |
+| 2.10 | 88 | A key without accent reveals the accented letters of the word | — | BALÃO + key A → content-desc shows `A` and `Ã`, no error spent. `Ç` has no fixed word (db `S-001`) |
+| 2.11 | 97 | Level <level> allows only two hints per word (4 · 5) | — | QA 700 / 1500 pts, 2 hints → "Dica 2 de 2", "Sem mais dicas", no hint button |
 
 ### 6.3 `3.levels.feature` — Points and levels
 | # | L: | Scenario | Tags | What it validates |
@@ -160,6 +163,7 @@ appium-save-the-stickman/
 | 8.12 | 134 | A signed-in player also sees the privacy policy link | — | QA login → Settings: same link and position (`T-037` (2)) |
 | 8.13 | 142 | The privacy policy link stays visible in dark mode | — | dark mode on: same link and position; readability by eye on the screenshot (`T-037` (3)) |
 | 8.14 | 151 | The status bar icons follow the app's dark mode on a phone in dark mode | `@night_mode` | phone dark: app light → `LIGHT_STATUS_BARS`, app dark → absent, light again → present (`T-038`) |
+| 8.15 | 164 | The privacy policy link warns when the phone has no browser | `@no_browser` | every browser off (`pm disable-user`) → tap → `notice_error` "nenhum navegador encontrado", log `privacy no_browser`, still on Settings; browsers and the default one restored in `afterScenario` (`T-037`) |
 
 ### 6.3d `5.daily.feature` — Word of the day
 | # | L: | Scenario | Tags | What it validates |
@@ -175,6 +179,7 @@ appium-save-the-stickman/
 | 5.9 | 83 | The reminder check notifies a signed-in player who has not played the word of the day and the notification opens home | — | QA, daily available, permission granted → `qa_notify=true` → log `reminder shown daily`; shade has "Palavra do dia" + "A palavra do dia já está esperando por você."; tap → Home (`T-016` item 3) |
 | 5.10 | 94 | The reminder check skips a player who already finished the word of the day | — | QA loses the daily → `qa_notify=true` → log `reminder skipped played`; no app `NotificationRecord` in `dumpsys notification` during a 3 s window (`T-016` item 4) |
 | 5.11 | 105 | The notification permission is asked once, back home after the first finished word of the day | `@notify_prompt` | permission revoked + flags cleared → QA loses the daily → Home: system prompt (`permissioncontroller`) → allow → granted; reopen the done daily and back → no prompt in a 5 s window (`T-016` item 5) |
+| 5.12 | 116 | Winning the word of the day without a nickname asks for one and then shows the position | — | `qa_clear_nickname` → win PORTA-RETRATO → `nickname_dialog` opens by itself (the dump has only the dialog) → "Agora não" → invitation + `result_button_nickname` → free nickname → `result_text_daily_rank` = `daily_status.position` |
 
 ### 6.3c `6.ranking.feature` — Ranking
 | # | L: | Scenario | Tags | What it validates |
@@ -212,8 +217,8 @@ appium-save-the-stickman/
 | R1 hints (confirm / cancel) | 2.4, 2.5 | covered |
 | R1 resume after leaving (D-18) | 2.6 | covered |
 | R1 resume after app kill (D-18) | 2.7 | covered |
-| R1 win → Result score breakdown, Level up screen | — | pending: reachable since `T-003` (QA login + `qa_reset_player`, fixed words `S-001`); no request yet |
-| R1 accented reveal (C → Ç), hint limit L4–L5 | — | pending: reachable via the QA account like the win |
+| R1 win → Result score breakdown, Level up screen | 2.9 | covered |
+| R1 accented reveal, hint limit L4–L5 | 2.10, 2.11 | covered with Ã; C → Ç has no fixed word |
 | R1 points and levels | 3.1 | covered |
 | R5-04 scoring help: "?" on Points, worked example and 9 sections from the config, back and system back | 3.2 | covered |
 | R1 guest session | 1.1 (fresh guest each scenario) | covered |
@@ -241,8 +246,8 @@ appium-save-the-stickman/
 | R2 word of the day: card states, daily game, lost Result, guest lock | 5.1–5.5 | covered |
 | R2-05 daily polish: done card opens the Result without the board, one `daily_status` per Home return, locked card border | 5.4–5.6 | covered (border by eye on the attached screenshot) |
 | R4 streak: absent at 0, seeded 2 → card next bonus, day-3 win +10 inside the total | 5.1, 5.3, 5.5, 5.7, 5.8 | covered via db `S-003`; milestones 7/15/30/60 by the db's pgTAP |
-| R2 word of the day won (×2, position), nickname prompt, day turn 00:00 BRT | 5.8 | won ×2 + position covered (QA daily word PORTA-RETRATO, `S-003`); nickname prompt pending (reachable through `qa_clear_nickname`, db `S-006`); day turn not automatable (`T-009` item 6) |
-| R6-03 privacy policy link | 8.11–8.13 | covered; "no browser" notice pending |
+| R2 word of the day won (×2, position), nickname prompt, day turn 00:00 BRT | 5.8, 5.12 | won ×2 + position covered (QA daily word PORTA-RETRATO, `S-003`); nickname prompt covered (`qa_clear_nickname`, db `S-006`); day turn not automatable (`T-009` item 6) |
+| R6-03 privacy policy link | 8.11–8.13, 8.15 | covered |
 | Status bar icons follow the app theme | 8.14 | covered |
 | R6-03 account/data deletion | 8.7–8.10 | covered (signed-in deletion with the disposable account, `S-007`) |
 | R6-06 forced update | 1.2, 1.3 | covered |

@@ -20,6 +20,13 @@ export function ensureAdbRoot() {
   execFileSync('adb', ['-s', env.device.udid, 'wait-for-device'], { stdio: 'ignore' })
 }
 
+// Appium starts its helper app (`io.appium.settings`) with a location foreground service in every session and
+// never stops it, so the phone keeps showing location in use after the run. Called in `onComplete`, outside
+// Appium; the next session starts the helper again.
+export function stopAppiumSettings() {
+  execFileSync('adb', ['-s', env.device.udid, 'shell', 'am', 'force-stop', 'io.appium.settings'], { stdio: 'ignore', timeout: 15000 })
+}
+
 export async function shell(driver, command, args = []) {
   return driver.execute('mobile: shell', { command, args })
 }
@@ -143,6 +150,39 @@ export async function restoreNightMode(driver) {
   if (nightModeBefore === null) return
   await shell(driver, 'cmd', ['uimode', 'night', nightModeBefore])
   nightModeBefore = null
+}
+
+// Every app that can open a web address, turned off for the current user (`pm disable-user`, no data lost). Only in
+// scenarios tagged `@no_browser`; `restoreBrowsers` turns back on exactly those and the default browser. What was
+// found is kept BEFORE the first change, so a failure midway is undone too.
+const BROWSER_ROLE = 'android.app.role.BROWSER'
+const MATCH_ALL = '131072' // without it the query answers only the default browser
+let browsersBefore = null
+
+export async function listBrowsers(driver) {
+  const out = String(await shell(driver, 'cmd', ['package', 'query-activities', '--brief', '--query-flags', MATCH_ALL,
+    '-a', 'android.intent.action.VIEW', '-c', 'android.intent.category.BROWSABLE', '-d', 'https://example.com/']))
+  return [...new Set([...out.matchAll(/^\s*([\w.]+)\/[\w.$]+\s*$/gm)].map((m) => m[1]))]
+}
+
+export async function disableBrowsers(driver) {
+  const packages = await listBrowsers(driver)
+  if (packages.length === 0) throw new Error('no browser found on the device: nothing to turn off')
+  const role = String(await shell(driver, 'cmd', ['role', 'get-role-holders', BROWSER_ROLE])).trim()
+  browsersBefore = { packages, role }
+  console.log(`browsers turned off for this scenario: ${packages.join(', ')} (default: ${role || 'none'})`)
+  for (const name of packages) await shell(driver, 'pm', ['disable-user', '--user', '0', name])
+}
+
+export async function restoreBrowsers(driver) {
+  if (browsersBefore === null) return
+  const { packages, role } = browsersBefore
+  for (const name of packages) await shell(driver, 'pm', ['enable', '--user', '0', name])
+  if (role) await shell(driver, 'cmd', ['role', 'add-role-holder', '--user', '0', BROWSER_ROLE, role])
+  const browsersNow = await listBrowsers(driver)
+  const missing = packages.filter((name) => !browsersNow.includes(name))
+  if (missing.length > 0) throw new Error(`still off: ${missing.join(', ')} (adb shell pm enable <package>)`)
+  browsersBefore = null
 }
 
 // Whether the focused window has dark status bar icons (`LIGHT_STATUS_BARS` = icons for a light bar). Read from

@@ -112,3 +112,17 @@ Feature: Word of the day
     Then the home screen is shown with notifications allowed
     When the player opens the finished word of the day and goes back home
     Then the system does not ask for the notification permission again
+
+  Scenario: 5.12 Winning the word of the day without a nickname asks for one and then shows the position
+    Given the QA account has 0 points
+    And the QA account has no nickname
+    And the app is launched with the QA login
+    And the home screen shows the QA account's level and 0 points
+    When the player opens the word of the day
+    And the player without a nickname wins the QA word of the day
+    Then the nickname dialog opens by itself over the daily result
+    When the player chooses not now in the nickname dialog
+    Then the daily result invites the player to choose a nickname to enter the ranking
+    When the player opens the nickname dialog from the daily result
+    And the player submits a free nickname
+    Then the daily result shows the player's position instead of the invitation
