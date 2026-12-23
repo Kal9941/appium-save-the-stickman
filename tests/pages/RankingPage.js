@@ -12,6 +12,9 @@ export const RANKING = {
   caption: 'ranking_text_caption',
   list: 'ranking_list',
   row: (n) => `ranking_row_${n}`,
+  rowName: (n) => `ranking_text_name_${n}`,
+  rowDetail: (n) => `ranking_text_detail_${n}`,
+  rowMore: (n) => `ranking_button_more_${n}`, // R6-08, `T-039`: absent on the own row and under review
   empty: 'ranking_text_empty',
   loading: 'ranking_loading',
   retry: 'ranking_button_retry',
@@ -46,6 +49,23 @@ export const TURN = {
   fresh: 'ranking_turn_text_fresh',
   confirm: 'ranking_turn_button_confirm',
   history: 'ranking_turn_button_history',
+}
+
+// Options of another player's row (R6-08, `T-039`; app §10.11): bottom sheet, then the report dialog.
+export const PLAYER = {
+  title: 'player_text_title',
+  position: 'player_text_position',
+  close: 'player_button_close',
+  report: 'player_button_report',
+  hide: 'player_button_hide',
+  show: 'player_button_show',
+}
+
+export const REPORT = {
+  title: 'report_text_title',
+  body: 'report_text_body',
+  confirm: 'report_button_confirm',
+  cancel: 'report_button_cancel',
 }
 
 export const LOGIN_DIALOG = {

@@ -194,3 +194,27 @@ export async function hasLightStatusBar(driver) {
   if (!region) throw new Error('no status bar AppearanceRegion in dumpsys window')
   return region[1].includes('LIGHT_STATUS_BARS')
 }
+
+// Full address of the page the app opened in the browser. Samsung Internet hides the page content from
+// UiAutomator2 and shows only the host until its address bar is tapped (dump 2026-12-22). `onPage` runs with the
+// page in front (evidence). Editing is closed again, so one Back leaves the page.
+export async function openedBrowserUrl(driver, host, onPage = async () => {}) {
+  await driver.waitUntil(async () => (await driver.getCurrentPackage()) !== env.app.appPackage, {
+    timeout: 15000, interval: 500, timeoutMsg: 'the app did not leave for the browser within 15000ms',
+  })
+  const address = () => driver.$(`android=new UiSelector().className("android.widget.EditText").textContains("${host}")`)
+  await address().waitForDisplayed({ timeout: 20000 })
+  await onPage()
+  await address().click()
+  let url = ''
+  await driver.waitUntil(async () => {
+    url = await address().getText().catch(() => '')
+    return url.startsWith('https://')
+  }, { timeout: 10000, interval: 500 }).catch(() => {})
+  if (await driver.isKeyboardShown()) await driver.back()
+  if ((await address().getAttribute('focused')) === 'true') await driver.back()
+  await driver.waitUntil(async () => (await address().getAttribute('focused')) === 'false', {
+    timeout: 5000, interval: 250, timeoutMsg: 'the address bar is still being edited after 5000ms',
+  })
+  return url
+}

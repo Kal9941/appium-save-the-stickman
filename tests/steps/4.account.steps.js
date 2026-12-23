@@ -9,7 +9,7 @@ import { launchWithExtras } from '../support/appLifecycle.js'
 import { PointsPage } from '../pages/PointsPage.js'
 import { SettingsPage, SETTINGS } from '../pages/SettingsPage.js'
 import { NicknameDialog, NICKNAME, NICKNAME_PAID } from '../pages/NicknameDialog.js'
-import { disableNetwork } from '../support/device.js'
+import { disableNetwork, openedBrowserUrl } from '../support/device.js'
 import { LOGIN_DIALOG } from '../pages/RankingPage.js'
 
 const home = () => new HomePage(driver)
@@ -544,4 +544,22 @@ Then('the nickname dialog asks for a first nickname without the free change note
   expect(await dialog().textOf(NICKNAME.title)).toBe('Escolha seu apelido')
   expect(await dialog().count(NICKNAME.freeChange)).toBe(0)
   expect(await dialog().count(NICKNAME_PAID.dialog)).toBe(0)
+})
+
+// ---- 4.18 The nickname dialog links to the terms of use (T-039 item 5)
+
+const TERMS_HOST = 'kal9941.github.io'
+const TERMS_URL = `https://${TERMS_HOST}/salve-o-boneco/termos/`
+
+Then('the nickname dialog says that saving accepts the terms of use', async () => {
+  expect(await dialog().textOf(NICKNAME.terms)).toBe('Ao salvar, você aceita os Termos de uso. Apelidos ofensivos são removidos.')
+  expect(await dialog().labelOf(NICKNAME.termsLink)).toBe('Termos de uso')
+})
+
+When('the player taps the terms of use link', async () => {
+  await dialog().tap(NICKNAME.termsLink)
+})
+
+Then('the browser shows the terms of use page', async () => {
+  expect(await openedBrowserUrl(driver, TERMS_HOST)).toBe(TERMS_URL)
 })

@@ -12,6 +12,8 @@ export const NICKNAME = {
   confirm: 'nickname_button_confirm',
   confirmLoading: 'nickname_button_confirm_loading',
   cancel: 'nickname_button_cancel',
+  terms: 'nickname_text_terms', // R6-08 (`T-039`): every mode except paid
+  termsLink: 'nickname_button_terms',
   freeChange: 'nickname_text_free_change', // R5-05: only with a nickname and 1 free change left (`T-020`)
 }
 

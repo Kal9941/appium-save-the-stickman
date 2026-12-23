@@ -172,3 +172,13 @@ Feature: Account
     When the player submits a free nickname
     Then the nickname saved notice is shown
     And the home screen says the player plays with the new nickname
+
+  Scenario: 4.18 The nickname dialog links to the terms of use page
+    Given the QA account has 99 points
+    And the app is launched with the QA login
+    And the home screen shows the QA account's level and 99 points
+    And the player opens the settings screen
+    When the player opens the nickname dialog from the settings screen
+    Then the nickname dialog says that saving accepts the terms of use
+    When the player taps the terms of use link
+    Then the browser shows the terms of use page

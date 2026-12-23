@@ -1,9 +1,10 @@
 import { Given, When, Then } from '@wdio/cucumber-framework'
 import { expect, driver } from '@wdio/globals'
 import { HomePage, HOME } from '../pages/HomePage.js'
-import { RankingPage, RANKING, LOGIN_DIALOG, HISTORY, TURN } from '../pages/RankingPage.js'
+import { NicknameDialog, NICKNAME } from '../pages/NicknameDialog.js'
+import { RankingPage, RANKING, LOGIN_DIALOG, HISTORY, TURN, PLAYER, REPORT } from '../pages/RankingPage.js'
 import { QaAccountService } from '../services/QaAccountService.js'
-import { freeNickname } from './4.account.steps.js'
+import { freeNickname, noticeText } from './4.account.steps.js'
 
 const ranking = () => new RankingPage(driver)
 const home = () => new HomePage(driver)
@@ -368,4 +369,169 @@ Then('no turn card is shown again', async () => {
   }
   expect(await ranking().count(RANKING.me)).toBe(1)
   expect(await QaAccountService.unseenTurns()).toEqual([])
+})
+
+// ---- 6.10–6.15 Report and hide nicknames (T-039, R6-08; QA data: db S-009 `qa_seed_reports`)
+
+const nicknameDialog = () => new NicknameDialog(driver)
+
+// The target's row as the db lists it to the QA account today, before the app acts on it.
+async function seedTarget(world, state) {
+  const { target } = await QaAccountService.seedReports(state)
+  const row = (await QaAccountService.ranking('daily')).rows.find((r) => r.ref === target.ref)
+  expect(row.status).toBe(state)
+  expect(row.totalPoints).toBeGreaterThan(0)
+  world.target = { ...target, position: row.position, points: row.totalPoints }
+}
+
+// The list reloads in place after each action: poll the name, then assert the row and what the db answers.
+async function expectTargetRow({ ref, position, points }, name, status) {
+  await ranking().scrollUntilVisible(RANKING.rowName(position))
+  let shown = ''
+  await driver.waitUntil(async () => {
+    shown = await ranking().textOf(RANKING.rowName(position)).catch(() => shown)
+    return shown === name
+  }, { timeout: 10000, interval: 500 }).catch(() => {})
+  expect(shown).toBe(name)
+  expect(await ranking().textOf(RANKING.rowDetail(position))).toBe(pts(points))
+  const server = (await QaAccountService.ranking('daily')).rows.find((r) => r.ref === ref)
+  expect({ status: server.status, position: server.position, points: server.totalPoints }).toEqual({ status, position, points })
+}
+
+Given('another QA player with points today is in the ranking', async function () {
+  await seedTarget(this, 'visible')
+})
+
+Given('another QA player with points today was reported by three players', async function () {
+  await seedTarget(this, 'review')
+})
+
+When('the player opens the options of the other QA player', async function () {
+  await ranking().scrollUntilVisible(RANKING.rowMore(this.target.position))
+  await ranking().tap(RANKING.rowMore(this.target.position))
+  await ranking().waitForVisible(PLAYER.title)
+})
+
+Then('the player sheet shows the nickname and the position in today\'s ranking', async function () {
+  expect(await ranking().textOf(PLAYER.title)).toBe(this.target.nickname)
+  expect(await ranking().textOf(PLAYER.position)).toBe(`${this.target.position}º no ranking de hoje`)
+  expect(await ranking().labelOf(PLAYER.report)).toContain('Denunciar apelido')
+  expect(await ranking().labelOf(PLAYER.hide)).toContain('Ocultar jogador')
+  expect(await ranking().count(PLAYER.show)).toBe(0)
+})
+
+When('the player hides the other QA player', async () => {
+  await ranking().tap(PLAYER.hide)
+})
+
+When('the player shows the other QA player again', async () => {
+  expect(await ranking().textOf(PLAYER.title)).toBe('Jogador oculto')
+  await ranking().tap(PLAYER.show)
+})
+
+Then('the player hidden notice is shown', async () => {
+  expect(await noticeText('notice_success')).toBe('Jogador ocultado.')
+})
+
+Then('the player shown again notice is shown', async () => {
+  expect(await noticeText('notice_success')).toBe('O jogador voltou a aparecer.')
+})
+
+Then(/^the other QA player's row reads "(Jogador oculto|Apelido em análise)" with the same position and points$/, async function (text) {
+  await expectTargetRow(this.target, text, text === 'Jogador oculto' ? 'hidden' : 'review')
+})
+
+Then('the other QA player\'s row reads the nickname with the same position and points', async function () {
+  await expectTargetRow(this.target, this.target.nickname, 'visible')
+})
+
+When('the player asks to report the nickname', async () => {
+  await ranking().tap(PLAYER.report)
+  await ranking().waitForVisible(REPORT.title)
+})
+
+Then('the report dialog explains what happens to the nickname', async function () {
+  expect(await ranking().textOf(REPORT.title)).toBe('Denunciar este apelido?')
+  expect(await ranking().textOf(REPORT.body))
+    .toBe(`${this.target.nickname} vai para análise e fica oculto para você. O jogador não sabe quem denunciou.`)
+  expect(await ranking().labelOf(REPORT.confirm)).toBe('Denunciar')
+  expect(await ranking().labelOf(REPORT.cancel)).toBe('Cancelar')
+})
+
+When('the player cancels the report', async () => {
+  await ranking().tap(REPORT.cancel)
+  await ranking().waitForGone(REPORT.title)
+})
+
+When('the player confirms the report', async () => {
+  await ranking().tap(REPORT.confirm)
+})
+
+Then('the report sent notice is shown', async () => {
+  expect(await noticeText('notice_success')).toBe('Denúncia enviada. O jogador foi ocultado para você.')
+})
+
+Then('the other QA player\'s row has the options button and the own row has none', async function () {
+  const { me } = await QaAccountService.ranking('daily')
+  expect(typeof me.position).toBe('number')
+  await ranking().scrollUntilVisible(RANKING.rowMore(this.target.position))
+  expect(await ranking().descriptionOf(RANKING.rowMore(this.target.position))).toBe(`Opções de ${this.target.nickname}`)
+  await ranking().scrollUntilVisible(RANKING.rowName(me.position))
+  expect(await ranking().textOf(RANKING.rowName(me.position))).toBe(this.nickname)
+  expect(await ranking().count(RANKING.rowMore(me.position))).toBe(0)
+})
+
+Then('the other QA player\'s row has no options button', async function () {
+  expect(await ranking().count(RANKING.rowName(this.target.position))).toBe(1)
+  expect(await ranking().count(RANKING.rowMore(this.target.position))).toBe(0)
+})
+
+Given('the QA account\'s nickname was refused', async function () {
+  const { me } = await QaAccountService.seedReports('refused')
+  expect(me).toEqual({ nickname: null, nicknameRemoved: true })
+  this.pointsToday = (await QaAccountService.ranking('daily')).me.totalPoints
+  expect(this.pointsToday).toBeGreaterThan(0)
+})
+
+// No wait for the ranking itself: the dialog that opens on arrival hides it from the dump (as in 5.12).
+When('the player with a refused nickname opens the ranking', async () => {
+  await QaAccountService.markTurnsSeen()
+  await home().waitUntilLoaded()
+  await home().tap(RANKING.open)
+})
+
+Then('the nickname dialog says the nickname was removed', async () => {
+  await nicknameDialog().waitUntilOpen()
+  expect(await nicknameDialog().textOf(NICKNAME.title)).toBe('Seu apelido foi removido')
+  expect(await nicknameDialog().textOf(NICKNAME.body))
+    .toBe('Ele foi denunciado e não segue os Termos de uso. Escolha outro para voltar ao ranking: é grátis e seus pontos continuam.')
+})
+
+// Another tab loads another list without a nickname: still no dialog for the whole window (`[R-AFP]`).
+Then('the nickname dialog does not open again during the visit', async () => {
+  await ranking().waitUntilLoaded()
+  await ranking().tap(RANKING.tabWeekly)
+  await waitForTab(RANKING.tabWeekly)
+  const end = Date.now() + NO_CARD_WINDOW_MS
+  while (Date.now() < end) {
+    expect(await ranking().count(NICKNAME.title)).toBe(0)
+    await driver.pause(500)
+  }
+  expect(await ranking().labelOf(RANKING.meNickname)).toBe('Escolher apelido')
+})
+
+When('the player leaves the ranking and opens it again without a nickname', async () => {
+  await ranking().tap(RANKING.back)
+  await home().waitUntilLoaded()
+  await home().tap(RANKING.open)
+})
+
+Then('the daily ranking shows the own row with the new nickname and the same points', async function () {
+  await nicknameDialog().waitForGone(NICKNAME.field)
+  await ranking().waitForVisible(RANKING.meName)
+  // `labelOf` reads every TextView: the "Apelido salvo." notice expiring mid-scan left a stale one (2026-12-23).
+  await ranking().waitForGone('notice_success')
+  await expectOwnRowRanked('daily', this.nickname)
+  const { me } = await QaAccountService.ranking('daily')
+  expect({ points: me.totalPoints, removed: me.nicknameRemoved }).toEqual({ points: this.pointsToday, removed: false })
 })
