@@ -1,17 +1,16 @@
 # 🎯 Appium Hangman Suite — Android E2E for a Compose Game on a Real Supabase Backend
 
+[![CI](https://img.shields.io/github/actions/workflow/status/Kal9941/appium-save-the-stickman/ci.yml?branch=main&style=for-the-badge&label=CI)](https://github.com/Kal9941/appium-save-the-stickman/actions/workflows/ci.yml)
 ![Appium](https://img.shields.io/badge/Appium-3.9-EA5906?style=for-the-badge&logo=appium&logoColor=white)
 ![WebdriverIO](https://img.shields.io/badge/WebdriverIO-10-EA5906?style=for-the-badge&logo=webdriverio&logoColor=white)
 ![JavaScript](https://img.shields.io/badge/JavaScript-Node%2018%2B-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
 ![Cucumber](https://img.shields.io/badge/Cucumber-BDD-23D96C?style=for-the-badge&logo=cucumber&logoColor=white)
 ![Supabase](https://img.shields.io/badge/Backend-real%20Supabase%20dev-3FCF8E?style=for-the-badge&logo=supabase&logoColor=white)
 [![AI Governance](https://img.shields.io/badge/AI%20Governance-ACF-blueviolet?style=for-the-badge)](#-ai-agent-governance-agents)
-[![Allure Report](https://img.shields.io/badge/Allure-live%20report-FF7F00?style=for-the-badge&logo=qameta&logoColor=white)](https://kal9941.github.io/appium-save-the-stickman/)
-[![CI](https://img.shields.io/github/actions/workflow/status/Kal9941/appium-save-the-stickman/ci.yml?branch=main&style=for-the-badge&label=CI)](https://github.com/Kal9941/appium-save-the-stickman/actions/workflows/ci.yml)
 
 > **71 tests** · Android (UiAutomator2) · *Salve o Boneco*, a Kotlin + Jetpack Compose hangman game, driven end to end against its real Supabase `dev` database with no mocks — every expected text is computed from the live config tables at run time. <!-- R-COUNT -->
->
-> 📊 **[Live Allure report](https://kal9941.github.io/appium-save-the-stickman/)** — the last published full run, published as-is (failures included), text only: screenshots and videos stay local because they can show the device's accounts.
+
+[![Allure Report](https://img.shields.io/badge/Allure%20report-view%20live%20%E2%86%92-FF6A00?style=for-the-badge)](https://kal9941.github.io/appium-save-the-stickman/)
 
 ---
 
@@ -27,6 +26,44 @@
 | **Traceable builds** | Only immutable `T-NNN_YYYYMMDD-HHmm.apk` builds, SHA-256 checked against `docs/apk/MANIFEST.md`, installed once per run | A build without a manifest line or with a different hash stops the run as `apk_missing` |
 | **Failure triage** | 8-category classifier + auto-discovered categories; screenshot, UI dump, screen recording and the app's log per failure, attached to Allure | A timeout whose 48 KB dump held only system UI pointed to a locked screen, not to the app |
 | **AI agent governance** | [Agents Context Framework](https://github.com/Kal9941/agents-context-framework) hot/cold memory in `.agents/` | Request queues with the app (`T`/`Q`) and the database (`S`) repositories, rules with stable anchors |
+
+### 🧰 Appium Features in Use
+
+Each feature below works inside a real scenario, run on a real Android phone against the published build. The last column names one scenario to open first.
+
+| Area | Appium features | What the tests prove | See it in |
+| :--- | :--- | :--- | :--- |
+| 👆 **Gestures** | W3C Actions (`performActions`), `mobile: clickGesture`, `mobile: scrollGesture` | A win in under 3 seconds gives no points; a fast double tap on the free hint gives one hint, not two | [`2.game`](tests/features/2.game.feature) · *2.8 A win in under three seconds shows the too fast text and gives no points* |
+| 🔎 **Locators** | `UiSelector` by `resourceId` and `childSelector`, element attributes (`enabled`, `checked`, `bounds`, `content-desc`) | Each guessed letter disables its key and either reveals letters or costs one error, whatever the word | [`2.game`](tests/features/2.game.feature) · *2.2 Each guessed letter disables its key and either reveals letters or costs one error* |
+| 🔄 **App lifecycle** | `mobile: clearApp`, `mobile: activateApp`, `mobile: startActivity` with intent extras, `am force-stop` | Every scenario starts as a new guest, and a game survives the app being killed | [`2.game`](tests/features/2.game.feature) · *2.7 Killing the app mid-game and playing again resumes the same game* |
+| 📡 **Network** | `mobile: shell`: firewall for one app, Wi-Fi and mobile data off, `dumpsys connectivity` | Practice works with no connection, and the word in progress is kept when the internet returns | [`7.offline`](tests/features/7.offline.feature) · *7.6 The connection returning mid practice keeps the word and the result offers playing for points* |
+| 🔔 **Notifications & permissions** | `openNotifications`, `pm grant` and `pm revoke`, the system permission dialog | The daily reminder reaches the notification shade and opens the app; the permission is asked only once | [`5.daily`](tests/features/5.daily.feature) · *5.11 The notification permission is asked once, back home after the first finished word of the day* |
+| 🧭 **Other apps** | `getCurrentPackage`, `back`, locators on system screens | The test follows the player out of the app, to the browser and the Google account sheet, and back | [`8.settings`](tests/features/8.settings.feature) · *8.11 A guest opens the privacy policy in the browser and comes back to the settings screen* |
+| 🌗 **Device settings** | `cmd uimode night`, `settings put system user_rotation`, `dumpsys window`, `getWindowRect` | The status bar icons follow the app's theme, not the phone's; the app stays in portrait when the phone is turned | [`8.settings`](tests/features/8.settings.feature) · *8.14 The status bar icons follow the app's dark mode on a phone in dark mode* |
+| 📜 **App logs** | `getLogs('logcat')`, `run-as` to read the app's own log file | What the screen does not show: Home reads the word of the day once, not twice | [`5.daily`](tests/features/5.daily.feature) · *5.6 Coming back to the home screen reads the word of the day once* |
+| ⌨️ **Text & keyboard** | `setValue`, `isKeyboardShown`, `hideKeyboard`, driver setting `waitForIdleTimeout` | An invalid and a taken nickname are refused, each with its own message, and a free one is saved | [`4.account`](tests/features/4.account.feature) · *4.10 Choosing a nickname rejects an invalid and a taken name and saves a free one* |
+| 🎥 **Failure evidence** | `startRecordingScreen`, `takeScreenshot`, `getPageSource`, `logcat` | A failed scenario keeps its video, screen tree and app log; a passed one keeps no video | [`evidence.js`](tests/support/evidence.js) |
+
+**Three problems behind these tests**
+
+* **A notice that was gone before Appium looked.** The app shows some messages for 3.5 seconds, but UiAutomator2 waits up to 10 seconds for the screen to be idle before each search. The suite turns that wait off while it reads the notice, then turns it back on → [`4.account.steps.js`](tests/steps/4.account.steps.js)
+* **An offline phone that still said it was online.** Blocking only the app keeps Android reporting a working internet, and some screens read that report. Those scenarios turn the phone's Wi-Fi and mobile data off. In one full run, 3 scenarios started offline because Wi-Fi was still coming back, so the suite now waits until Android confirms the connection → [`device.js`](tests/support/device.js)
+* **An app that came back right after being stopped.** Android started a background process of the app 250 ms after the stop, so waiting for "no process" failed. The suite now waits only for the processes that existed before the stop → [`appLifecycle.js`](tests/support/appLifecycle.js)
+
+The first fix, in code:
+
+```js
+export async function noticeText(tag) {
+  const page = new BasePage(driver)
+  await driver.updateSettings({ waitForIdleTimeout: 0 })
+  try {
+    await page.waitForVisible(tag, 20000)
+    return await page.labelOf(tag)
+  } finally {
+    await driver.updateSettings({ waitForIdleTimeout: 10000 })
+  }
+}
+```
 
 ---
 
@@ -145,7 +182,7 @@ Drop the build under test in `docs/apk/` as `T-NNN_YYYYMMDD-HHmm.apk` with its S
 
 ## 🔄 CI/CD
 
-The suite needs an Android device and the live `dev` database, so the scenarios run locally on a dedicated emulator or a USB device, and the last full run is the [published Allure report](https://kal9941.github.io/appium-save-the-stickman/). [GitHub Actions](.github/workflows/ci.yml) checks everything that does not need a device on every push to `main` and every pull request: `npm ci` from the lockfile, a Cucumber dry-run that fails on any undefined or ambiguous step, `node --check` on every script and the `.agents` docs lint. A hosted emulator job is on the roadmap.
+The suite needs an Android device and the live `dev` database, so the scenarios run locally on a dedicated emulator or a USB device, and the last full run is the [published Allure report](https://kal9941.github.io/appium-save-the-stickman/), as-is (failures included) and text only: screenshots and videos stay local because they can show the device's accounts. [GitHub Actions](.github/workflows/ci.yml) checks everything that does not need a device on every push to `main` and every pull request: `npm ci` from the lockfile, a Cucumber dry-run that fails on any undefined or ambiguous step, `node --check` on every script and the `.agents` docs lint. A hosted emulator job is on the roadmap.
 
 ---
 

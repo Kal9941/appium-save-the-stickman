@@ -5,6 +5,7 @@
 
 ## 1. Validations and increments
 > One line per event, most recent first: `- <YYYY-MM-DD> (<session>) · <scenario/identifiers> · request · result`.
+- 2026-12-23 (readme) · `README.md` · operator request · `### 🧰 Appium Features in Use` inside the Executive Summary, same format as the sibling suites; rule in `AGENTS.md` §7.
 - 2026-12-23 (acf) · `.agents/`, `README.md` · operator request · ACF v2.10.0: `R-COUNT` anchors in every line that states the test count, compared by the lint; 67 scenarios recounted in the `.feature` files, no difference.
 - 2026-12-22 (acf) · `.agents/` · operator request · ACF v2.9.0: the lint requires a Reading map row for each cold section and counts `[HOT]` in backticks; guard, watcher and `pre-commit` fixes. Rows added to the Reading map: §4.x, §5, §7, §7.2.
 - 2026-12-22 (Testes) · 8.11, 8.12, 8.13, 8.14 · operator "aprovados" · signed off; `@wip` removed.
@@ -91,5 +92,6 @@
 
 ## 2. Executive Delivery Log (most recent first)
 > A delivered item becomes ≤ 3 lines here (date, commit, result, scenarios).
+- 2026-12-23 · **P0-04** Allure button in the README · one badge alone under the summary line; top-row badge and text link removed, the note on what is published moved to CI/CD.
 
 ## 3. Historical notes

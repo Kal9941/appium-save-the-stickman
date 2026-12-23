@@ -296,6 +296,8 @@ Operational discipline checklist, valid for **every** turn, even when the reques
 
 ## 7. Public README standard `[R-README]`
 - Same standard as the other repositories of Kal9941 (`playwright-e2e-suite/.agents/AGENTS.md` §7 is the reference): title, badges, summary line `> **<N> tests**`, fixed section order, author block, license line. The lines with the count carry the `[R-COUNT]` anchor (§1.8). Status section checked before every commit (§0).
+- **Allure button** (operator, 2026-12-23): one clickable badge to the live report, the size of the others, left aligned and alone under the summary line, never in the top row; what is published (as-is, text only) is said in CI/CD.
+- **Features in use** (operator, 2026-12-23, same as the Playwright, Cypress and Selenium suites): `### 🧰 Appium Features in Use` closes the Executive Summary: table `| Area | Appium features | What the tests prove | See it in |`, three real problems with their fix, one code excerpt copied from the repository. Only what a scenario really uses; a new capability gets its row in the same PR.
 
 ### 7.1 Status board `[R-CHECKLIST]`
 One monospaced code block, read on the spot: `BACKLOG` (`ROADMAP.md` §2) · `REQUESTS FROM THE APP (T)` (§6) · `FINDINGS (A)` (§4) · `REQUESTS TO THE APP (Q)` (status from app §7) · `REQUESTS TO THE DB (S)` (status from db §6) · `REPOSITORY`. Two columns `✅ DONE` / `⏳ PENDING`; request blocks with one `✅` and one `⏳` line, items `ID name` separated by ` · `; title `CHECKLIST · YYYY-MM-DD`; fits one screen.
