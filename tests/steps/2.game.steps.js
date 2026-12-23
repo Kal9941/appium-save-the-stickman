@@ -3,6 +3,7 @@ import { expect, driver } from '@wdio/globals'
 import { GamePage, GAME, HINT_DIALOG } from '../pages/GamePage.js'
 import { HomePage, HOME } from '../pages/HomePage.js'
 import { ResultPage, RESULT } from '../pages/ResultPage.js'
+import { LevelUpPage, LEVEL_UP } from '../pages/LevelUpPage.js'
 import { SupabaseService } from '../services/SupabaseService.js'
 import { QaAccountService } from '../services/QaAccountService.js'
 import { launchApp, waitForStartScreen, killApp } from '../support/appLifecycle.js'
@@ -273,4 +274,105 @@ Then('the result screen says the win was too fast to score', async () => {
   expect(await result.textOf(RESULT.title)).toBe('Acertou!')
   expect(await result.textOf(RESULT.noScore)).toBe('Rápido demais! Vitórias em menos de 3 segundos não valem pontos.')
   expect(await result.count(RESULT.total)).toBe(0)
+})
+
+// ---- 2.9 / 2.10 / 2.11 QA word list (db §9, S-001): level up, accented letters, hint limit
+
+const QA_FIRST_WORD = 'BALÃO' // easy
+const signedInt = (text) => Number(text.replace(/[^\d−-]/g, '').replace('−', '-'))
+
+When(/^the player uses (\d+) hints?$/, async function (count) {
+  this.hints = Number(count)
+  for (let i = 0; i < this.hints; i++) {
+    await game().scrollGameContentUntilVisible(GAME.hintButton)
+    await game().openHintDialog()
+    await game().tap(HINT_DIALOG.confirm)
+    await game().waitForGone(HINT_DIALOG.title)
+    await game().waitForVisible(GAME.hint(i))
+  }
+  // An open hint scrolls the content to its end: the errors left go back into view before any guess.
+  await game().scrollGameContentUntilVisible(GAME.errorsLeft, 'up')
+})
+
+When('the player wins the first QA word after missing the letter {string}', async function (miss) {
+  const loadedAt = Date.now()
+  const { min_scored_game_ms: minMs } = await SupabaseService.gameRules()
+  expect(await game().textOf(GAME.category)).toBe('Categoria: Teste QA')
+  const missed = await game().guess(miss)
+  expect(missed.errorsAfter).toBe(missed.errorsBefore - 1)
+  const last = QA_FIRST_WORD_KEYS[QA_FIRST_WORD_KEYS.length - 1]
+  for (const key of QA_FIRST_WORD_KEYS.slice(0, -1)) {
+    const hit = await game().guess(key)
+    expect({ key, ended: hit.ended, errors: hit.errorsAfter }).toEqual({ key, ended: false, errors: hit.errorsBefore })
+  }
+  // A win under `min_scored_game_ms` is worth nothing (2.8): never finish before it.
+  await driver.waitUntil(async () => Date.now() - loadedAt > minMs, { timeout: minMs + 5000, interval: 250 })
+  expect((await game().guess(last)).ended).toBe(true)
+})
+
+Then('the level up screen shows the new level and its word mix', async function () {
+  const levels = await SupabaseService.levelConfig()
+  const before = levels.filter((l) => l.min_points <= this.qaPoints).pop()
+  const next = levels.find((l) => l.level === before.level + 1)
+  this.newLevel = next
+  const page = new LevelUpPage(driver)
+  await page.waitUntilLoaded()
+  expect(await page.textOf(LEVEL_UP.you)).toBe('Você subiu para o')
+  expect(await page.textOf(LEVEL_UP.level)).toBe(`Nível ${next.level}`)
+  await page.scrollUntilVisible(LEVEL_UP.mix('hard'))
+  expect(await page.textOf(LEVEL_UP.mix('easy'))).toBe(`Fáceis ${next.easy_pct}%`)
+  expect(await page.textOf(LEVEL_UP.mix('medium'))).toBe(`Médias ${next.medium_pct}%`)
+  expect(await page.textOf(LEVEL_UP.mix('hard'))).toBe(`Difíceis ${next.hard_pct}%`)
+})
+
+When('the player continues from the level up screen', async () => {
+  await new LevelUpPage(driver).tapContinue()
+  await new ResultPage(driver).waitUntilLoaded()
+})
+
+Then('the result screen shows the score breakdown of an easy word with 1 miss and 1 hint', async function () {
+  const rules = await SupabaseService.gameRules()
+  const { easy } = await SupabaseService.difficultyPoints()
+  const errorsLeft = rules.max_errors - 1
+  const bonus = Math.min(errorsLeft * rules.error_bonus, rules.max_error_bonus)
+  const total = easy + bonus - rules.hint_cost
+  const result = new ResultPage(driver)
+  expect(await result.textOf(RESULT.title)).toBe('Acertou!')
+  expect(await result.textOf(RESULT.word)).toBe(QA_FIRST_WORD)
+  expect(await result.textOf(`${RESULT.base}_label`)).toBe('Palavra fácil')
+  expect(signedInt(await result.textOf(RESULT.base))).toBe(easy)
+  expect(await result.textOf(`${RESULT.bonus}_label`)).toBe(`${errorsLeft} erros sobrando`)
+  expect(signedInt(await result.textOf(RESULT.bonus))).toBe(bonus)
+  expect(await result.textOf(`${RESULT.hints}_label`)).toBe('1 dica usada')
+  expect(signedInt(await result.textOf(RESULT.hints))).toBe(-rules.hint_cost)
+  expect(await result.textOf(RESULT.total)).toBe(`+${total} pts`)
+  this.newTotal = this.qaPoints + total
+  await result.scrollUntilVisible(RESULT.level)
+  expect(await result.textOf(RESULT.level)).toBe(`Nível ${this.newLevel.level} · ${this.newTotal} pts`)
+  await result.scrollUntilVisible(RESULT.home)
+})
+
+Then('the home screen shows the new total and the new level', async function () {
+  const home = new HomePage(driver)
+  await home.waitUntilLoaded()
+  // Home shows the previous profile until its reload answers.
+  await driver.waitUntil(async () => (await home.textOf(HOME.points).catch(() => '')) === `${this.newTotal} pts`, {
+    timeout: 15000, interval: 500, timeoutMsg: `home did not show ${this.newTotal} pts within 15000ms`,
+  })
+  expect(await home.textOf(HOME.level)).toBe(`Nível ${this.newLevel.level}`)
+})
+
+Then('the word shows the letters A and Ã and still hides the other three', async function () {
+  expect(this.game.category).toBe('Categoria: Teste QA')
+  expect(await game().wordDescription()).toBe('Palavra: 1 letra oculta, A, 1 letra oculta, Ã, 1 letra oculta')
+})
+
+Then('the game shows {int} hints as the maximum of level {int} and offers no other hint', async function (count, level) {
+  const config = (await SupabaseService.levelConfig()).find((l) => l.level === level)
+  expect(config.max_hints).toBe(count)
+  await game().scrollGameContentUntilVisible(GAME.hintNone)
+  expect(await game().textOf(GAME.hintNone)).toBe('Sem mais dicas')
+  expect(await game().textOf(GAME.hintLabel)).toBe(`Dica ${count} de ${count}`)
+  expect(await game().count(GAME.hintButton)).toBe(0)
+  expect(await game().count(GAME.hint(count))).toBe(0)
 })

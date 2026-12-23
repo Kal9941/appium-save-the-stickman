@@ -8,7 +8,7 @@
 ![Supabase](https://img.shields.io/badge/Backend-real%20Supabase%20dev-3FCF8E?style=for-the-badge&logo=supabase&logoColor=white)
 [![AI Governance](https://img.shields.io/badge/AI%20Governance-ACF-blueviolet?style=for-the-badge)](#-ai-agent-governance-agents)
 
-> **71 tests** · Android (UiAutomator2) · *Salve o Boneco*, a Kotlin + Jetpack Compose hangman game, driven end to end against its real Supabase `dev` database with no mocks — every expected text is computed from the live config tables at run time. <!-- R-COUNT -->
+> **77 tests** · Android (UiAutomator2) · *Salve o Boneco*, a Kotlin + Jetpack Compose hangman game, driven end to end against its real Supabase `dev` database with no mocks — every expected text is computed from the live config tables at run time. <!-- R-COUNT -->
 
 [![Allure Report](https://img.shields.io/badge/Allure%20report-view%20live%20%E2%86%92-FF6A00?style=for-the-badge)](https://kal9941.github.io/appium-save-the-stickman/)
 
@@ -118,16 +118,16 @@ The app, the database and this suite live in three repositories that talk throug
 | Feature | Scope | Tests |
 | :--- | :--- | :---: |
 | `tests/features/1.home.feature` | new guest: title, guest label, level / points / points missing from `level_config`, entry buttons; forced update screen below, at and above the minimum version | 3 |
-| `tests/features/2.game.feature` | new game (category, errors, hidden word, keyboard), hit XOR miss, loss with the revealed word, hint confirm / cancel, resume after leaving and after an app kill, a win under 3 s worth no points | 8 |
+| `tests/features/2.game.feature` | new game (category, errors, hidden word, keyboard), hit XOR miss, loss with the revealed word, hint confirm / cancel, resume after leaving and after an app kill, a win under 3 s worth no points; on the fixed test words: win with the score breakdown and level up, accented letters revealed by the plain key, two hints at most on levels 4 and 5 | 12 |
 | `tests/features/3.levels.feature` | every level with threshold, word mix and state; "how to earn points" from the rules; back to Home; the scoring help with its worked example and sections computed from the config | 2 |
 | `tests/features/4.account.feature` | dev QA login and QA guest, account and sign-out (stay / sign out / offline), Google sheet cancel log, nickname rules and filter, Google sign-in, no email sign-in entry (email login hidden), one free nickname change then paid, first nickname choice | 17 |
-| `tests/features/5.daily.feature` | word of the day: card available / in progress / done, daily game badge, lost and won daily result, guest lock, streak and its milestone bonus (seeded through a QA helper), one status read per return to Home (app debug log), the daily reminder (run on demand: shown, skipped when played, notification opens Home) and the notification permission asked once | 11 |
+| `tests/features/5.daily.feature` | word of the day: card available / in progress / done, daily game badge, lost and won daily result, guest lock, streak and its milestone bonus (seeded through a QA helper), one status read per return to Home (app debug log), the daily reminder (run on demand: shown, skipped when played, notification opens Home) and the notification permission asked once; a win without a nickname asks for one, then shows the position | 12 |
 | `tests/features/6.ranking.feature` | daily, weekly and monthly points ranking with the own row, quick tab switching, portrait when the phone is turned, guest login dialog, own history sheet, the result card of a closed day or week (texts, both buttons, system back, shown once, oldest first) | 9 |
 | `tests/features/7.offline.feature` | no connection → offline screen on launch and on starting a game; connection back + retry; offline practice: free hints and their double-tap guard, win, loss and the connection returning mid word, the word read from the pack inside the APK under test (`@offline`, network always restored) | 7 |
-| `tests/features/8.settings.feature` | dark mode saved across restarts, guest account section, Google sheet cancel, app version, daily reminder on/off for a signed-in player and none for guests, data deletion (keep, confirm, offline) and account deletion (dialog kept, and confirmed on a disposable account), privacy policy link opened in the browser, status bar icons following the app theme | 14 |
-| **Total** | **Home · Game · Points and levels · Account · Word of the day · Ranking · Offline · Settings** | **71** <!-- R-COUNT --> |
+| `tests/features/8.settings.feature` | dark mode saved across restarts, guest account section, Google sheet cancel, app version, daily reminder on/off for a signed-in player and none for guests, data deletion (keep, confirm, offline) and account deletion (dialog kept, and confirmed on a disposable account), privacy policy link opened in the browser and its warning on a phone with no browser (turned off for the scenario, then restored), status bar icons following the app theme | 15 |
+| **Total** | **Home · Game · Points and levels · Account · Word of the day · Ranking · Offline · Settings** | **77** <!-- R-COUNT --> |
 
-The score breakdown of a normal win and the level-up screen are not covered yet: the QA login and the fixed database words already reach them. The scenario-by-scenario inventory and the coverage matrix live in [`.agents/PROJECT_CONTEXT.md`](.agents/PROJECT_CONTEXT.md).
+The scenario-by-scenario inventory and the coverage matrix live in [`.agents/PROJECT_CONTEXT.md`](.agents/PROJECT_CONTEXT.md).
 
 ---
 
@@ -206,7 +206,7 @@ Session skills in `.agents/skills/`: `init-project-context`, `update-context`, `
 * [x] **Framework:** WebdriverIO + Cucumber + UiAutomator2, APK contract, classifier, real-database check.
 * [x] **R1 coverage, first pass:** Home, Game (hit/miss, loss, hints, resume after leaving and after an app kill), Points and levels, Offline (on launch and on starting a game).
 * [x] **R2 first pass:** dev QA login, Settings (dark mode, version), account and sign-out, Google sheet cancel log, Google sign-in, nickname, rankings, word of the day.
-* [ ] **Known-word scenarios:** win, score breakdown, level up, accented reveal — now reachable through the QA login and the fixed database words (`S-001`).
+* [x] **Known-word scenarios:** win, score breakdown, level up, accented reveal, hint limit — through the QA login and the fixed database words (`S-001`).
 * [ ] **Dedicated emulator** with São Paulo time zone and fixed DNS, then a hosted emulator CI job.
 * [x] **R3 / R4 first pass:** offline practice (free hints, win, loss, connection back), weekly ranking, streak and the day-3 milestone bonus on a won word of the day.
 * [x] **R2 / R6 coverage:** data and account deletion, daily reminder, forced update, privacy policy link.

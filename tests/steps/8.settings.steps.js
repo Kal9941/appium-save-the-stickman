@@ -5,7 +5,7 @@ import path from 'node:path'
 import { HomePage } from '../pages/HomePage.js'
 import { GamePage } from '../pages/GamePage.js'
 import { SettingsPage, SETTINGS, DELETE_DIALOG } from '../pages/SettingsPage.js'
-import { hasLightStatusBar, restoreNetwork, setNightMode, shell } from '../support/device.js'
+import { disableBrowsers, hasLightStatusBar, listBrowsers, restoreNetwork, setNightMode, shell } from '../support/device.js'
 import { QaAccountService, qaCredentials } from '../services/QaAccountService.js'
 import { launchApp, launchWithExtras, waitForStartScreen, killApp } from '../support/appLifecycle.js'
 import { loadEnv } from '../support/loadEnv.js'
@@ -364,4 +364,29 @@ Then(/^the status bar icons are (dark, for the light app|light, for the dark app
     timeout: 5000, interval: 500, timeoutMsg: `the app window's LIGHT_STATUS_BARS is not ${wanted} within 5000ms`,
   })
   await evidence(`8.14-icons-${wanted ? 'dark' : 'light'}`)
+})
+
+// ---- 8.15 The privacy policy link warns when the phone has no browser (T-037)
+
+Given('the phone has no browser', async () => {
+  await disableBrowsers(driver)
+  expect(await listBrowsers(driver)).toEqual([])
+})
+
+// Idle wait off from the tap on: the notice lasts ~3.5 s (`noticeText` turns it back on).
+When('the player taps the privacy policy link with no browser', async () => {
+  await driver.updateSettings({ waitForIdleTimeout: 0 })
+  await settings().tap(SETTINGS.privacy)
+})
+
+Then('the no browser notice is shown', async () => {
+  expect(await noticeText('notice_error')).toBe('Não deu pra abrir a política: nenhum navegador encontrado.')
+})
+
+Then('the app logged that there was no browser and the settings screen is still shown', async () => {
+  const log = String(await shell(driver, 'run-as', [env.app.appPackage, 'cat', 'files/forca.log']))
+  expect(log).toMatch(/event settings privacy no_browser/)
+  expect(log).not.toMatch(/event settings privacy opened/)
+  expect(await driver.getCurrentPackage()).toBe(env.app.appPackage)
+  expect(await settings().labelOf(SETTINGS.privacy)).toBe('Política de privacidade')
 })

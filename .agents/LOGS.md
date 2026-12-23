@@ -5,6 +5,12 @@
 
 ## 1. Validations and increments
 > One line per event, most recent first: `- <YYYY-MM-DD> (<session>) · <scenario/identifiers> · request · result`.
+- 2026-12-23 (Appium - app) · new 2.9, 2.10, 2.11, 5.12 `@wip` · operator request · passed on the A25 (USB, `T-038_20261222-1705.apk`), each seen red once with a wrong expected value. 2.9 red once: race in `GamePage.guess`, fixed (one page source per poll), then green 3x.
+- 2026-12-23 (Appium - app) · `wdio.shared.conf.js` · operator's OK · an error in `onPrepare` (APK, database) now stops the run; checked with a missing APK (exit 1, no scenario run) and 2.10 green.
+- 2026-12-23 (Appium - app) · 2.9, 2.10, 2.11, 5.12, 8.15 · operator "aprovados" · signed off; `@wip` removed.
+- 2026-12-23 (Appium - app) · new 8.15 `@wip`; 4.9, 4.11, 8.3 on the A25 (Google account added) · operator request · passed; 8.15 seen red once. 4.11 needed the first-time Google consent (operator's OK, `GOOGLE_CONSENT=1`), then 2x green.
+- 2026-12-23 (Appium - app) · 2.2, 2.3, 2.6, 2.7, 4.2, 5.2–5.4, 5.8, 5.10, 5.11, 7.4–7.6 · operator's OK · re-run after the `GamePage.guess` fix: 14 passed on the A25 (`T-038_20261222-1705.apk`). Not re-run: 6.5, 6.7, 8.7, 8.8.
+- 2026-12-23 (Appium - app) · `wdio.shared.conf.js`, `device.js` · operator request · `onComplete` stops `io.appium.settings`, whose location service stayed on after the runs.
 - 2026-12-23 (acf) · `.agents/`, `AGENTS.md`, `.claude/settings.json`, CI · operator request · ACF v2.11.0: `check-tests.js` runs on CI as a warning, context warning above 200k tokens, root `AGENTS.md` that points to `.agents/`; no test changed.
 - 2026-12-23 (readme) · `README.md` · operator request · `### 🧰 Appium Features in Use` inside the Executive Summary, same format as the sibling suites; rule in `AGENTS.md` §7.
 - 2026-12-23 (acf) · `.agents/`, `README.md` · operator request · ACF v2.10.0: `R-COUNT` anchors in every line that states the test count, compared by the lint; 67 scenarios recounted in the `.feature` files, no difference.

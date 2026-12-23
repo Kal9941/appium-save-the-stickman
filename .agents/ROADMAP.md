@@ -4,7 +4,7 @@
 
 ## 1. Status
 - **Phase:** running — framework built (`P0-01`, 2026-12-12); scenarios run on the operator's phone over USB with the immutable `T-NNN` APKs in `docs/apk/` since `T-001` (2026-12-13). The dedicated AVD (`P0-02`) is still pending, so `P0-01` stays open by its own criterion (§8).
-- **71 scenarios** (1.1–1.3 · 2.1–2.8 · 3.1–3.2 · 4.1–4.17 · 5.1–5.11 · 6.1–6.9 · 7.1–7.7 · 8.1–8.14) — same source as `PROJECT_CONTEXT.md` §1. Active `@wip`/`@skip`: none; all 71 signed off. <!-- R-COUNT -->
+- **77 scenarios** (1.1–1.3 · 2.1–2.11, 2.11 with 2 examples · 3.1–3.2 · 4.1–4.17 · 5.1–5.12 · 6.1–6.9 · 7.1–7.7 · 8.1–8.15) — same source as `PROJECT_CONTEXT.md` §1. Active `@wip`/`@skip`: none; all 77 signed off. <!-- R-COUNT -->
 - **Device for now (operator, 2026-12-12):** the operator's phone over **USB** (`DEVICE_UDID=<usb-serial>`), installing the `T-NNN` APK from `docs/apk/` (`[R-APK]`), until the AVD (`P0-02`) exists.
 - **Queues** (open or unacknowledged only; closed requests in `LOGS.md` §1):
   - `T-NNN` received (§6): none open
@@ -22,8 +22,8 @@
 | P0-01 | Framework bootstrap | Built 2026-12-12; pending the first live run on the AVD with a real APK | §8 |
 | P0-02 | Dedicated AVD | Emulator with BRT timezone and DNS; port 4723 | §8 |
 | P0-03 | Test data request | `S-001` usable since 2026-12-13 (QA login `T-003`, credentials in `env.local.json`); `S-002` raised anon sign-ins | §8 |
-| P1-01 | R1 coverage | 11 scenarios signed off (2.7/7.2 from `T-001`); win/score/level up/accent now reachable via QA login — not written (needs a request) | §8 |
-| P1-02 | R2 coverage | account, nickname, Google sign-in, rankings, word of the day, reminder, deletion and privacy link covered; left: nickname prompt after the daily word, "no browser" notice | §8 |
+| P1-01 | R1 coverage | 11 scenarios signed off (2.7/7.2 from `T-001`); win/score/level up/accent/hint limit covered and signed off 2026-12-23 (2.9–2.11) | §8 |
+| P1-02 | R2 coverage | account, nickname, Google sign-in, rankings, word of the day, reminder, deletion and privacy link covered; nickname prompt after the daily word (5.12) and the "no browser" notice (8.15) signed off 2026-12-23; left: only what waits for 2027-01-01 (§8) | §8 |
 | P2-01 | Inventory generator | `npm run inventory` → `PROJECT_CONTEXT.md` §6 and README coverage | §8 |
 | P2-02 | Appium showcase gaps (portfolio) | CI on an emulator, W3C Actions, background, parallel/cloud (failure video + logcat and the published Allure report done 2026-12-17; rotation and text input already in 6.x/4.10) | §8 |
 
@@ -78,7 +78,6 @@
 - Game: correct/wrong letter, accented reveal (C → Ç), 5 errors → loss, hints cost, category visible, resume after app kill; points and level thresholds.
 
 #### P1-02 R2 coverage
-- Left: nickname prompt after the word of the day (account without a nickname through `qa_clear_nickname`, db `S-006`); "no browser" notice of the privacy policy link (`T-037`). Each needs a request (`[R-SCOPE]`).
 - Waits for 2027-01-01: monthly turn card and monthly level (`T-023`). Manual by decision (§3): guest with points linking to Google (D-34). Not automatable: turn at 00:00 BRT (`T-009` item 6).
 - Covered: map in `PROJECT_CONTEXT.md` §8.
 

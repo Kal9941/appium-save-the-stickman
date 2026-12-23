@@ -10,6 +10,7 @@ import { GamePage, GAME } from '../pages/GamePage.js'
 import { ResultPage, RESULT } from '../pages/ResultPage.js'
 import { RankingPage, RANKING, LOGIN_DIALOG } from '../pages/RankingPage.js'
 import { DailyCard, DAILY } from '../pages/DailyCard.js'
+import { NicknameDialog, NICKNAME } from '../pages/NicknameDialog.js'
 import { QaAccountService } from '../services/QaAccountService.js'
 import { freeNickname } from './4.account.steps.js'
 
@@ -285,7 +286,7 @@ Then('the word of the day card shows a 2-day streak and the bonus of the third d
   expect(await card().labelOf(DAILY.button)).toBe('Jogar agora')
 })
 
-When('the player wins the QA word of the day', async function () {
+async function guessQaDailyWord() {
   await game().waitUntilLoaded()
   expect(await game().textOf(DAILY.gameBadge)).toBe(BADGE)
   const letters = [...new Set(QA_DAILY_WORD.toLowerCase().replace(/[^a-z]/g, ''))]
@@ -294,6 +295,10 @@ When('the player wins the QA word of the day', async function () {
     if (outcome.ended) break
     expect(outcome.errorsAfter).toBe(outcome.errorsBefore) // every letter is in the word
   }
+}
+
+When('the player wins the QA word of the day', async function () {
+  await guessQaDailyWord()
   await result().waitUntilLoaded()
 })
 
@@ -435,4 +440,49 @@ Then('the system does not ask for the notification permission again', async () =
     await driver.pause(500) // polling interval inside an observation window with an explicit end (`R-WAIT`)
   }
   expect(await home().count('home_text_title')).toBe(1)
+})
+
+// ---- 5.12 The word of the day won without a nickname (db S-006 `qa_clear_nickname`)
+
+const RESULT_NICKNAME = 'result_button_nickname'
+const nicknameDialog = () => new NicknameDialog(driver)
+
+// No wait for the Result: the dialog that opens on arrival hides it from the dump.
+When('the player without a nickname wins the QA word of the day', async () => {
+  await guessQaDailyWord()
+})
+
+Then('the nickname dialog opens by itself over the daily result', async () => {
+  await nicknameDialog().waitUntilOpen()
+  expect(await nicknameDialog().textOf(NICKNAME.title)).toBe('Escolha seu apelido')
+})
+
+When('the player chooses not now in the nickname dialog', async () => {
+  await nicknameDialog().tap(NICKNAME.cancel)
+  await nicknameDialog().waitForGone(NICKNAME.field)
+})
+
+Then('the daily result invites the player to choose a nickname to enter the ranking', async () => {
+  await result().waitUntilLoaded()
+  expect(await result().textOf(RESULT.title)).toBe('Acertou!')
+  await result().scrollUntilVisible(RESULT_NICKNAME)
+  expect(await result().labelOf(RESULT_NICKNAME)).toBe('Escolher apelido')
+  expect(await result().textOf(RESULT.dailyPosition)).toMatch(/^Escolha um apelido para entrar no ranking de hoje/)
+  expect(await result().count(RESULT.dailyRank)).toBe(0)
+  expect((await QaAccountService.dailyStatus()).position ?? null).toBe(null)
+})
+
+When('the player opens the nickname dialog from the daily result', async () => {
+  await result().tap(RESULT_NICKNAME)
+  await nicknameDialog().waitUntilOpen()
+})
+
+Then('the daily result shows the player\'s position instead of the invitation', async () => {
+  await nicknameDialog().waitForGone(NICKNAME.field)
+  await result().scrollUntilVisible(RESULT.dailyRank)
+  const { position } = await QaAccountService.dailyStatus()
+  expect(typeof position).toBe('number')
+  expect(await result().textOf(RESULT.dailyRank)).toBe(`${position}º`)
+  expect(await result().textOf(RESULT.dailyPosition)).toMatch(/^no ranking de hoje/)
+  expect(await result().count(RESULT_NICKNAME)).toBe(0)
 })

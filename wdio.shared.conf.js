@@ -2,6 +2,7 @@
 // cucumberOpts. Ported from appium-prime-visita-3/wdio.shared.conf.js.
 import { mkdirSync } from 'node:fs'
 import path from 'node:path'
+import { SevereServiceError } from 'webdriverio'
 import { fileURLToPath } from 'node:url'
 import { loadEnv } from './tests/support/loadEnv.js'
 import { getSessionLabel } from './tests/support/sessionLabel.js'
@@ -9,7 +10,9 @@ import { artifactBase, captureFailureArtifacts, logClassifiedFailure } from './t
 import { startScenarioEvidence, finishScenarioEvidence } from './tests/support/evidence.js'
 import { resetAppState, launchApp, waitForStartScreen } from './tests/support/appLifecycle.js'
 import { SupabaseService } from './tests/services/SupabaseService.js'
-import { ensureAdbRoot, restoreClock, restoreNetwork, restoreNightMode, setNotificationPermission } from './tests/support/device.js'
+import {
+  ensureAdbRoot, restoreClock, restoreNetwork, restoreNightMode, setNotificationPermission, stopAppiumSettings, restoreBrowsers,
+} from './tests/support/device.js'
 import {
   selectApk, verifyManifest, installApk, clearAndVerifyData, recordApkUsed,
 } from './tests/support/apk.js'
@@ -24,6 +27,16 @@ process.env.SESSION_LABEL = sessionLabel
 mkdirSync(path.join(__dirname, 'tests', 'reports', sessionLabel), { recursive: true })
 
 const hasTag = (world, tag) => world.pickle.tags.some((t) => t.name === tag)
+
+// wdio only logs an ordinary error thrown in `onPrepare` and runs the scenarios anyway, on whatever build the phone
+// has (5.3 on 2026-12-23, adb daemon down during the install). Only a `SevereServiceError` stops the run.
+const stopRunOnError = (prepare) => async function () {
+  try {
+    await prepare()
+  } catch (error) {
+    throw new SevereServiceError(error.message)
+  }
+}
 
 export const sharedConfig = {
   runner: 'local',
@@ -63,7 +76,7 @@ export const sharedConfig = {
     format: [`json:${path.join('tests', 'reports', sessionLabel, `cucumber-report-${process.pid}.json`)}`],
   },
 
-  onPrepare: async function () {
+  onPrepare: stopRunOnError(async () => {
     // `[R-REALAPI]`: fail early, with its own category, if the dev database is unreachable.
     await SupabaseService.ensureReachable()
     // Root adbd: `mobile: shell` needs it for the clock (dedicated AVD only).
@@ -81,7 +94,7 @@ export const sharedConfig = {
     const cleared = clearAndVerifyData()
     recordApkUsed(sessionLabel, { ...apk, ...cleared }, versionName)
     console.log(`APK under test: ${apk.name} (versionName ${versionName})`)
-  },
+  }),
 
   // State isolation: clean app (fresh guest) per scenario (`R-ISOLATE`).
   // Screen recording + app log start first, so a failure's evidence covers the whole scenario.
@@ -112,5 +125,11 @@ export const sharedConfig = {
     if (hasTag(world, '@offline')) await restoreNetwork(driver).catch((e) => console.error(`restoreNetwork failed: ${e.message}`))
     if (hasTag(world, '@clock')) await restoreClock(driver).catch((e) => console.error(`restoreClock failed: ${e.message}`))
     if (hasTag(world, '@night_mode')) await restoreNightMode(driver).catch((e) => console.error(`restoreNightMode failed: ${e.message}`))
+    if (hasTag(world, '@no_browser')) await restoreBrowsers(driver).catch((e) => console.error(`restoreBrowsers failed: ${e.message}`))
+  },
+
+  // Runs once, passing or failing: leaves no Appium helper using the phone's location. Never fails the run.
+  onComplete: function () {
+    try { stopAppiumSettings() } catch (e) { console.error(`stopAppiumSettings failed: ${e.message}`) }
   },
 }

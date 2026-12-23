@@ -71,3 +71,38 @@ Feature: Game
     Then the result screen says the win was too fast to score
     When the player goes back home from the result screen
     Then the home screen shows the QA account's level and 99 points
+
+  Scenario: 2.9 A win that reaches the next level shows the level up screen and the score breakdown
+    Given the QA account has 99 points
+    And the app is launched with the QA login
+    And the home screen shows the QA account's level and 99 points
+    And the player starts a game
+    When the player uses 1 hint
+    And the player wins the first QA word after missing the letter "z"
+    Then the level up screen shows the new level and its word mix
+    When the player continues from the level up screen
+    Then the result screen shows the score breakdown of an easy word with 1 miss and 1 hint
+    When the player goes back home from the result screen
+    Then the home screen shows the new total and the new level
+
+  Scenario: 2.10 A key without accent reveals the accented letters of the word
+    Given the QA account has 0 points
+    And the app is launched with the QA login
+    And the home screen shows the QA account's level and 0 points
+    And the player starts a game
+    When the player guesses the letters "A"
+    Then the word shows the letters A and Ã and still hides the other three
+    And the game still shows every error left
+
+  Scenario Outline: 2.11 Level <level> allows only two hints per word
+    Given the QA account has <points> points
+    And the app is launched with the QA login
+    And the home screen shows the QA account's level and <points> points
+    And the player starts a game
+    When the player uses 2 hints
+    Then the game shows 2 hints as the maximum of level <level> and offers no other hint
+
+    Examples:
+      | level | points |
+      | 4     | 700    |
+      | 5     | 1500   |
