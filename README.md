@@ -127,7 +127,7 @@ The app, the database and this suite live in three repositories that talk throug
 | `tests/features/8.settings.feature` | dark mode saved across restarts, guest account section, Google sheet cancel, app version, daily reminder on/off for a signed-in player and none for guests, data deletion (keep, confirm, offline) and account deletion (dialog kept, and confirmed on a disposable account), privacy policy link opened in the browser, status bar icons following the app theme | 14 |
 | **Total** | **Home · Game · Points and levels · Account · Word of the day · Ranking · Offline · Settings** | **71** <!-- R-COUNT --> |
 
-Winning, the score breakdown and the level-up screen need a known word: the database already serves fixed words to a QA account (`S-001`), and the app's email test login that reaches it ships with its Google sign-in release (R2-01). The scenario-by-scenario inventory and the coverage matrix live in [`.agents/PROJECT_CONTEXT.md`](.agents/PROJECT_CONTEXT.md).
+The score breakdown of a normal win and the level-up screen are not covered yet: the QA login and the fixed database words already reach them. The scenario-by-scenario inventory and the coverage matrix live in [`.agents/PROJECT_CONTEXT.md`](.agents/PROJECT_CONTEXT.md).
 
 ---
 
@@ -209,7 +209,7 @@ Session skills in `.agents/skills/`: `init-project-context`, `update-context`, `
 * [ ] **Known-word scenarios:** win, score breakdown, level up, accented reveal — now reachable through the QA login and the fixed database words (`S-001`).
 * [ ] **Dedicated emulator** with São Paulo time zone and fixed DNS, then a hosted emulator CI job.
 * [x] **R3 / R4 first pass:** offline practice (free hints, win, loss, connection back), weekly ranking, streak and the day-3 milestone bonus on a won word of the day.
-* [ ] **R2 coverage** as the app ships account deletion.
+* [x] **R2 / R6 coverage:** data and account deletion, daily reminder, forced update, privacy policy link.
 * [x] **Showcase evidence:** every scenario screen-recorded, video + app logcat attached on failure; text-only Allure report published to GitHub Pages.
 
 ---

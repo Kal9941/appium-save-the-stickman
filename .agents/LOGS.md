@@ -92,6 +92,7 @@
 
 ## 2. Executive Delivery Log (most recent first)
 > A delivered item becomes ≤ 3 lines here (date, commit, result, scenarios).
+- 2026-12-23 · **P1-03** R3 coverage · no-connection screen 7.1, 7.2 and offline practice 7.3–7.7, signed off on 2026-12-15; closed in the backlog cleanup.
 - 2026-12-23 · **P0-04** Allure button in the README · one badge alone under the summary line; top-row badge and text link removed, the note on what is published moved to CI/CD.
 
 ## 3. Historical notes

@@ -9,7 +9,7 @@
 - **Queues** (open or unacknowledged only; closed requests in `LOGS.md` §1):
   - `T-NNN` received (§6): none open
   - `Q-NNN` sent (app §7): `Q-008` done, acknowledged 2026-12-21 · `S-NNN` sent (db §6): `S-008` done, acknowledged 2026-12-21.
-- **Last commit:** 2026-12-23, 8.11–8.14 (`T-037`, `T-038`); before it `8864545`, ACF v2.10.0.
+- **Last commit:** 2026-12-23, backlog cleanup; before it `7e0dec4`, Appium features in use and Allure button (README).
 - **Repository:** branch `main`, first commit 2026-12-12 (framework + 9 scenarios + README); remote `origin` = github.com/Kal9941/appium-save-the-stickman (public; renamed from `appium-jogo-forca`).
 
 ---
@@ -23,8 +23,7 @@
 | P0-02 | Dedicated AVD | Emulator with BRT timezone and DNS; port 4723 | §8 |
 | P0-03 | Test data request | `S-001` usable since 2026-12-13 (QA login `T-003`, credentials in `env.local.json`); `S-002` raised anon sign-ins | §8 |
 | P1-01 | R1 coverage | 11 scenarios signed off (2.7/7.2 from `T-001`); win/score/level up/accent now reachable via QA login — not written (needs a request) | §8 |
-| P1-02 | R2 coverage | dev QA login, account/sign-out, Google cancel 4.1–4.9 and Settings 8.1–8.3 signed off; nickname 4.10, Google sign-in 4.11, rankings 6.1–6.3, version 8.4, word of the day 5.1–5.5 signed off; D-34 manual; account deletion | §8 |
-| P1-03 | R3 coverage | No-connection screen, offline practice | §8 |
+| P1-02 | R2 coverage | account, nickname, Google sign-in, rankings, word of the day, reminder, deletion and privacy link covered; left: nickname prompt after the daily word, "no browser" notice | §8 |
 | P2-01 | Inventory generator | `npm run inventory` → `PROJECT_CONTEXT.md` §6 and README coverage | §8 |
 | P2-02 | Appium showcase gaps (portfolio) | CI on an emulator, W3C Actions, background, parallel/cloud (failure video + logcat and the published Allure report done 2026-12-17; rotation and text input already in 6.x/4.10) | §8 |
 
@@ -79,10 +78,9 @@
 - Game: correct/wrong letter, accented reveal (C → Ç), 5 errors → loss, hints cost, category visible, resume after app kill; points and level thresholds.
 
 #### P1-02 R2 coverage
-- Login and guest linking, nickname rules, daily word once per day and turn at 00:00 BRT (`@clock`), daily/overall ranking, account deletion.
-
-#### P1-03 R3 coverage
-- No-connection screen with retry; offline practice without score.
+- Left: nickname prompt after the word of the day (account without a nickname through `qa_clear_nickname`, db `S-006`); "no browser" notice of the privacy policy link (`T-037`). Each needs a request (`[R-SCOPE]`).
+- Waits for 2027-01-01: monthly turn card and monthly level (`T-023`). Manual by decision (§3): guest with points linking to Google (D-34). Not automatable: turn at 00:00 BRT (`T-009` item 6).
+- Covered: map in `PROJECT_CONTEXT.md` §8.
 
 #### P2-01 Inventory generator
 - Generates §6 and README coverage from the `.feature` files.

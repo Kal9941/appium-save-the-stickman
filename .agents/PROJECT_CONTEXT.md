@@ -241,7 +241,7 @@ appium-save-the-stickman/
 | R2 word of the day: card states, daily game, lost Result, guest lock | 5.1–5.5 | covered |
 | R2-05 daily polish: done card opens the Result without the board, one `daily_status` per Home return, locked card border | 5.4–5.6 | covered (border by eye on the attached screenshot) |
 | R4 streak: absent at 0, seeded 2 → card next bonus, day-3 win +10 inside the total | 5.1, 5.3, 5.5, 5.7, 5.8 | covered via db `S-003`; milestones 7/15/30/60 by the db's pgTAP |
-| R2 word of the day won (×2, position), nickname prompt, day turn 00:00 BRT | 5.8 | won ×2 + position covered (QA daily word PORTA-RETRATO, `S-003`); nickname prompt pending (needs a QA account without a nickname); day turn not automatable (`T-009` item 6) |
+| R2 word of the day won (×2, position), nickname prompt, day turn 00:00 BRT | 5.8 | won ×2 + position covered (QA daily word PORTA-RETRATO, `S-003`); nickname prompt pending (reachable through `qa_clear_nickname`, db `S-006`); day turn not automatable (`T-009` item 6) |
 | R6-03 privacy policy link | 8.11–8.13 | covered; "no browser" notice pending |
 | Status bar icons follow the app theme | 8.14 | covered |
 | R6-03 account/data deletion | 8.7–8.10 | covered (signed-in deletion with the disposable account, `S-007`) |
