@@ -1,6 +1,6 @@
 # AGENTS.md — Agent Operating Rules · appium-save-the-stickman
 
-> **Updated:** 2026-12-23 · **ACF template:** v2.10.0, QA profile, with the operating rules of `appium-prime-visita-3` adapted (operator's decision, 2026-12-11) · **Stable anchors:** `[R-*]` = rule, `[F-*]` = flow — cite the anchor, never "item N". · **Always-check list:** §0 `[R-CHECK]`.
+> **Updated:** 2026-12-23 · **ACF template:** v2.11.0, QA profile, with the operating rules of `appium-prime-visita-3` adapted (operator's decision, 2026-12-11) · **Stable anchors:** `[R-*]` = rule, `[F-*]` = flow — cite the anchor, never "item N". · **Always-check list:** §0 `[R-CHECK]`.
 > **One home per fact:** test-writing and discipline rules → this file · architecture, layers, scenario inventory and coverage matrix → `PROJECT_CONTEXT.md` · status, backlog, findings `A-NNN`, decisions and the `T-NNN` queue → `ROADMAP.md` · what already happened → `LOGS.md`.
 > **How to read:** hot up to `<!-- end-hot -->` (the `init-project-context` skill reads only that); the rest is cold, opened on demand through the **Map** below. Section numbering is preserved on both sides.
 > **Purpose:** end-to-end Appium suite of the Android hangman game (`app-save-the-stickman`) against the real Supabase `dev` database (`db-save-the-stickman`). **This suite is who tests the app** (app `[R-APPIUMREQ]`). **Selector inventory:** `app-save-the-stickman/.agents/PROJECT_CONTEXT.md` §10 (single source — never copy the table here). **Fixed test data:** `db-save-the-stickman/.agents/PROJECT_CONTEXT.md` §9.
