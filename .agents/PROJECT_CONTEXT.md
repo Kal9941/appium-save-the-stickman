@@ -1,6 +1,6 @@
 # PROJECT_CONTEXT.md — Master Architecture and Domain Context · appium-save-the-stickman
 
-> **Updated:** 2026-12-23 · Working rules: `AGENTS.md` · Status, backlog, findings and the `T-NNN` queue: `ROADMAP.md` · History: `LOGS.md`.
+> **Updated:** 2026-12-24 · Working rules: `AGENTS.md` · Status, backlog, findings and the `T-NNN` queue: `ROADMAP.md` · History: `LOGS.md`.
 > **How to read:** hot up to `<!-- end-hot -->` (§1–§5) plus §6.0 `[HOT]`; the rest is cold, opened on demand through the **Map** below. Numbering preserved.
 
 ## Reading map (on demand)
@@ -24,10 +24,10 @@ End-to-end Appium suite of the Android hangman game `app-save-the-stickman`, aga
 | `3.levels.feature` | 2 | Points and levels, scoring help (example and sections from the config) | `T-019` |
 | `4.account.feature` | 18 | dev QA login / QA guest (D-36), account UI and sign-out (T-004), nickname, nickname filter, Google sign-in, no email entry point (D-56; 4.13/4.14), one free nickname change then paid, first nickname choice | `T-003`…`T-008`, `T-015`, `T-018`, `T-020`, `T-029`; needs `qa.*` in `env.local.json`; 4.8 `@offline` |
 | `5.daily.feature` | 12 | Word of the day: card available / in progress / done, daily game badge, lost and won daily Result, guest lock, streak (0, seeded 2 → day-3 bonus), one `daily_status` per Home return, daily reminder (`qa_notify` shown / skipped, notification opens Home), notification permission asked once, nickname prompt after a win (5.12) | `T-009`, `T-010`, `T-013`, `T-016`; QA word PORTA-RETRATO + `qa_seed_streak` (db `S-003`) |
-| `6.ranking.feature` | 15 | Ranking: daily/weekly/monthly points with own row, quick tab switching, portrait when turned, guest login dialog, own history sheet, turn card of a closed day/week (6.6–6.9), report and hide nicknames (6.10–6.15; 6.13 `@offline`) | `T-007`, `T-008`, `T-013`, `T-021`, `T-024`, `T-034`; db `qa_seed_turns` (S-008) |
+| `6.ranking.feature` | 16 | Ranking: daily/weekly/monthly points with own row, quick tab switching, portrait when turned, guest login dialog, own history sheet, turn card of a closed day/week (6.6–6.9), report and hide nicknames (6.10–6.16; 6.13 `@offline`) | `T-007`, `T-008`, `T-013`, `T-021`, `T-024`, `T-034`; db `qa_seed_turns` (S-008) |
 | `8.settings.feature` | 15 | Settings: dark mode, guest account section, Google sheet cancel, app version, daily reminder on/off (signed in) and no reminder for guests (T-005, T-006, T-008, T-016), data/account deletion (T-031; 8.7–8.10; 8.8 `@offline`; 8.10 uses the db `S-007` account), privacy policy link (T-037; 8.11–8.13; no browser 8.15 `@no_browser`), status bar icons (T-038; 8.14 `@night_mode`) | |
 | `7.offline.feature` | 7 | Offline screen (R1): launch, start a game; offline practice (R3-01): free hints, double-tap guard, win, loss, connection back | `@offline`; 7.3–7.6 turn the phone radios off (USB) |
-| **Total** | **84** | all signed off by the operator (9 on 2026-12-12; 2.7, 7.2 on 2026-12-13; 4.1–4.11, 5.1–5.5, 6.1–6.3, 8.1–8.4 on 2026-12-14; 5.6–5.8, 6.4, 7.3–7.6 and the `T-010`/`T-013` changes to 5.1, 5.3–5.5 on 2026-12-15; 7.7 on 2026-12-15; 4.12 on 2026-12-17; 5.9–5.11, 8.5, 8.6, 4.13, 4.14, 3.2, 4.15–4.17, 6.5 on 2026-12-18; 4.13, 4.14 rewritten for `T-029` on 2026-12-20; 1.2, 1.3, 2.8, 4.13, 4.14, 6.6–6.9, 8.7–8.10 on 2026-12-21; 8.11–8.14 on 2026-12-22; 2.9–2.11, 4.18, 5.12, 6.10–6.15, 8.15 on 2026-12-23) | run on the operator's phone (USB) <!-- R-COUNT --> |
+| **Total** | **85** | all signed off by the operator (9 on 2026-12-12; 2.7, 7.2 on 2026-12-13; 4.1–4.11, 5.1–5.5, 6.1–6.3, 8.1–8.4 on 2026-12-14; 5.6–5.8, 6.4, 7.3–7.6 and the `T-010`/`T-013` changes to 5.1, 5.3–5.5 on 2026-12-15; 7.7 on 2026-12-15; 4.12 on 2026-12-17; 5.9–5.11, 8.5, 8.6, 4.13, 4.14, 3.2, 4.15–4.17, 6.5 on 2026-12-18; 4.13, 4.14 rewritten for `T-029` on 2026-12-20; 1.2, 1.3, 2.8, 4.13, 4.14, 6.6–6.9, 8.7–8.10 on 2026-12-21; 8.11–8.14 on 2026-12-22; 2.9–2.11, 4.18, 5.12, 6.10–6.15, 8.15 on 2026-12-23; 6.16 on 2026-12-24) | run on the operator's phone (USB) <!-- R-COUNT --> |
 
 ---
 
@@ -82,7 +82,7 @@ appium-save-the-stickman/
 | `3.levels.feature` · 3.1–3.2 | 2 | Points and levels | Points (§10.2), scoring help (§10.14) · `PointsPage.js`, `ScoringHelpPage.js` · `T-019` |
 | `4.account.feature` · 4.1–4.18 | 18 | Account | Home (§10.1), Points (§10.2), Game (§10.5), notice (§10.4), logout dialog (§10.8), Settings (§10.9), nickname dialog (§10.10), Google sheet (system UI), email screen (§10.13) · `QaAccountService.js`, `NicknameDialog.js`, `EmailPage.js` · `T-003`, `T-004`, `T-007`, `T-008`, `T-018`, `T-020`; db `qa_set_nickname_changes` (S-005), `qa_clear_nickname` (S-006) |
 | `5.daily.feature` · 5.1–5.12 | 12 | Word of the day | Home card (§10.1), Game badge (§10.5), daily Result (§10.6), Ranking (§10.11), login dialog (§10.12), Settings (§10.9) · `DailyCard.js`, `QaAccountService.dailyStatus`/`seedStreak`, app log `files/forca.log`, notification shade, permission prompt (system UI) · `T-009`, `T-010`, `T-013`, `T-016` |
-| `6.ranking.feature` · 6.1–6.15 | 15 | Ranking | Home (§10.1), Ranking, turn card and history sheet (§10.11), login dialog (§10.12) · `RankingPage.js`, `QaAccountService.js` (`seedTurns`, `unseenTurns`, `seedReports`) · `T-007`, `T-008`, `T-013`, `T-021`, `T-034` |
+| `6.ranking.feature` · 6.1–6.16 | 16 | Ranking | Home (§10.1), Ranking, turn card and history sheet (§10.11), login dialog (§10.12) · `RankingPage.js`, `QaAccountService.js` (`seedTurns`, `unseenTurns`, `seedReports`) · `T-007`, `T-008`, `T-013`, `T-021`, `T-034` |
 | `8.settings.feature` · 8.1–8.15 | 15 | Settings | Settings (§10.9), delete dialog (§10.8) · `SettingsPage.js` · `T-005`, `T-006`, `T-008`, `T-016`, `T-031`, `T-037`, `T-038` |
 | `7.offline.feature` · 7.1–7.7 | 7 | Offline | Offline (§10.3), Game (§10.5), practice Result (§10.6) · `OfflinePage.js`, `practicePack.js` (pack read from the APK) · `T-001`, `T-011`, `T-012`, `T-014` |
 
@@ -200,6 +200,7 @@ appium-save-the-stickman/
 | 6.13 | 148 | Reporting without a connection warns and leaves the row unchanged | `@offline` | network cut with the report dialog open → "Sem conexão. Tente de novo.", row and db `visible` (`T-039` item 4) |
 | 6.14 | 162 | A nickname reported by three players reads as under review with no options button | — | target seeded `review` → "Apelido em análise", same position and points, no "⋮" (`T-039` item 6) |
 | 6.15 | 172 | A refused nickname asks for a new one once per visit and saving it keeps the points | — | seeded `refused` → "Seu apelido foi removido" on arrival, not again in the visit, again on the next one → new nickname saved, own row with the same points, `nicknameRemoved` false (`T-039` item 7) |
+| 6.16 | 188 | Reporting past the daily limit warns and hides nobody | — | seeded `limit` (db S-010) → report the target → "Você já fez muitas denúncias hoje. Tente amanhã.", row and db `visible`, same position and points (`JF024`) |
 
 ## 7. Error categories
 | Category | Meaning | First step |
@@ -240,7 +241,7 @@ appium-save-the-stickman/
 | R5-03 email accounts: hidden by D-56 (0.7.7.3) — no "Entrar com email" in the login dialog nor in guest Settings; the email screen is unreachable | 4.13, 4.14 (`T-029`) | covered |
 | R5-05 nickname limit: free change note, spent on a new name, paid dialog ("Ver na loja" notice / "Agora não"), first choice without the note | 4.15–4.17 | covered |
 | R6-08 terms of use link in the nickname dialog | 4.18 | covered |
-| R6-08 report, hide and show a player, review state, refused nickname | 6.10–6.15 | covered; daily report limit (`JF024`) pending |
+| R6-08 report, hide and show a player, review state, refused nickname | 6.10–6.16 | covered (6.16: daily report limit `JF024`) |
 | R5-03 email accounts: create + code, sign in, forgot password, address taken | — | open: waits for db `S-004` (`T-018` (2)–(5)) |
 | R2 Google sign-in of a guest with 0 pts | 4.11 | covered |
 | R2 rankings (daily/overall, own row, tab switching, guest login dialog) | 6.1–6.3 | covered |

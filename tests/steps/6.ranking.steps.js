@@ -371,15 +371,15 @@ Then('no turn card is shown again', async () => {
   expect(await QaAccountService.unseenTurns()).toEqual([])
 })
 
-// ---- 6.10–6.15 Report and hide nicknames (T-039, R6-08; QA data: db S-009 `qa_seed_reports`)
+// ---- 6.10–6.16 Report and hide nicknames (T-039, R6-08; QA data: db S-009, S-010 `qa_seed_reports`)
 
 const nicknameDialog = () => new NicknameDialog(driver)
 
 // The target's row as the db lists it to the QA account today, before the app acts on it.
-async function seedTarget(world, state) {
+async function seedTarget(world, state, rowStatus = state) {
   const { target } = await QaAccountService.seedReports(state)
   const row = (await QaAccountService.ranking('daily')).rows.find((r) => r.ref === target.ref)
-  expect(row.status).toBe(state)
+  expect(row.status).toBe(rowStatus)
   expect(row.totalPoints).toBeGreaterThan(0)
   world.target = { ...target, position: row.position, points: row.totalPoints }
 }
@@ -534,4 +534,12 @@ Then('the daily ranking shows the own row with the new nickname and the same poi
   await expectOwnRowRanked('daily', this.nickname)
   const { me } = await QaAccountService.ranking('daily')
   expect({ points: me.totalPoints, removed: me.nicknameRemoved }).toEqual({ points: this.pointsToday, removed: false })
+})
+
+Given('the QA account has used every report of today and another QA player is in the ranking', async function () {
+  await seedTarget(this, 'limit', 'visible')
+})
+
+Then('the daily report limit notice is shown', async () => {
+  expect(await noticeText('notice_info')).toBe('Você já fez muitas denúncias hoje. Tente amanhã.')
 })

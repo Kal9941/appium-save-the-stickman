@@ -183,3 +183,16 @@ Feature: Ranking
     When the player submits a free nickname
     Then the nickname saved notice is shown
     And the daily ranking shows the own row with the new nickname and the same points
+
+  # Daily report limit (`JF024`), QA data from db S-010.
+  Scenario: 6.16 Reporting past the daily limit warns and hides nobody
+    Given the QA account has 99 points, a nickname and won the word of the day on the last 2 days
+    And the QA account has used every report of today and another QA player is in the ranking
+    And the app is launched with the QA login
+    And the home screen shows the QA account's level and 99 points
+    And the player opens the ranking
+    When the player opens the options of the other QA player
+    And the player asks to report the nickname
+    And the player confirms the report
+    Then the daily report limit notice is shown
+    And the other QA player's row reads the nickname with the same position and points

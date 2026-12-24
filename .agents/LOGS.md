@@ -5,6 +5,8 @@
 
 ## 1. Validations and increments
 > One line per event, most recent first: `- <YYYY-MM-DD> (<session>) · <scenario/identifiers> · request · result`.
+- 2026-12-24 (Appium) · 6.16 · operator request (`JF024`) · signed off; 2 green isolated runs on the A25 (`T-039_20261223-1904.apk`), seen red once with a wrong expected text.
+- 2026-12-24 (Appium) · S-010 (db) · done: `qa_seed_reports` state `limit`, checked through the API and in 6.16; acknowledged.
 - 2026-12-23 (Appium) · T-039 (app) · passed: 4.10, 4.15–4.18, 6.1, 6.2, 6.10–6.15 on the A25 (`T-039_20261223-1904.apk`); acknowledged by the app. Not validated: daily report limit (`JF024`).
 - 2026-12-23 (Appium) · 6.10–6.15 · `T-039` items 1–4, 6, 7 · signed off by the operator; 2 green isolated runs each; seen red once with a wrong expected value, except 6.13 (same row check as 6.10).
 - 2026-12-23 (Appium) · 4.18 · `T-039` item 5 · signed off by the operator; the browser address helper is now shared with 8.11, re-run green once.
@@ -103,6 +105,8 @@
 
 ## 2. Executive Delivery Log (most recent first)
 > A delivered item becomes ≤ 3 lines here (date, commit, result, scenarios).
+- 2026-12-24 · **P1-01** R1 coverage · 1.x–3.x signed off, the last ones (2.9–2.11) on 2026-12-23; accented reveal proven with Ã (2.10): no fixed word has Ç.
+- 2026-12-24 · **P0-03** Test data request · fixed words and QA account (`S-001`), anonymous sign-in limit (`S-002`); in use since 2026-12-13, later data came through `S-003`–`S-009`.
 - 2026-12-23 · **P1-03** R3 coverage · no-connection screen 7.1, 7.2 and offline practice 7.3–7.7, signed off on 2026-12-15; closed in the backlog cleanup.
 - 2026-12-23 · **P0-04** Allure button in the README · one badge alone under the summary line; top-row badge and text link removed, the note on what is published moved to CI/CD.
 
