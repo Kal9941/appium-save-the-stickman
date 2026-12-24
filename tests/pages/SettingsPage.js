@@ -8,6 +8,8 @@ export const SETTINGS = {
   title: 'settings_text_title',
   sectionLook: 'settings_text_section_look',
   sectionAccount: 'settings_text_section_account',
+  language: 'settings_button_language', // R6-09, `T-040`
+  languageName: 'settings_text_language',
   darkRow: 'settings_row_dark',
   darkSwitch: 'settings_switch_dark',
   loadingAccount: 'settings_loading_account',
@@ -27,6 +29,13 @@ export const SETTINGS = {
   notifyText: 'settings_text_notify',
   notifySwitch: 'settings_switch_notify',
   notifyHint: 'settings_text_notify_hint',
+}
+
+// Language sheet (R6-09, `T-040`; app §10.9). The names are never translated; `selected` marks the current one.
+export const LANGUAGE = {
+  title: 'language_text_title',
+  option: (code) => `language_button_${code}`,
+  close: 'language_button_close',
 }
 
 // Deletion dialog (R6-03, `T-031`; app §10.8). `confirm` is permanent: only ever on a disposable guest.

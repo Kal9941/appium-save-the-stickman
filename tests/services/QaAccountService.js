@@ -110,9 +110,9 @@ export const QaAccountService = {
   },
 
   // Recreates the QA target of the nickname reports, 500 points today, and leaves the QA account ranked today
-  // (db `qa_seed_reports`, S-009, S-010). `state`: visible (clean target) | review (reported by 3 QA reporters) |
-  // refused (clean target, the QA account's own nickname removed) | limit (clean target, the 20 reports of today
-  // used) → `{ state, target: { nickname, ref }, me }`.
+  // (db `qa_seed_reports`, S-009…S-011). `state`: visible (clean target) | review (reported by 3 QA reporters) |
+  // refused (clean target, the QA account's own nickname removed) | limit | week_limit (clean target, the reports of
+  // today or of this week used) → `{ state, target: { nickname, ref }, me }`.
   async seedReports(state) {
     const token = await this.signIn()
     const result = await call('/rest/v1/rpc/qa_seed_reports', { body: { p_state: state }, token })

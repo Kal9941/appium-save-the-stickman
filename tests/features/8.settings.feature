@@ -168,3 +168,36 @@ Feature: Settings
     And the player taps the privacy policy link with no browser
     Then the no browser notice is shown
     And the app logged that there was no browser and the settings screen is still shown
+
+  @language
+  Scenario Outline: 8.16 Choosing <language> changes the texts of every screen and survives a restart
+    Given the QA account has 99 points
+    And the app is launched with the QA login
+    And the home screen shows the QA account's level and 99 points
+    And the player opens the settings screen
+    When the player chooses "<language>" in the language sheet
+    Then the settings screen is in "<language>"
+    When the player goes back from the settings screen
+    Then the home screen is in "<language>"
+    When the app is killed and reopened
+    Then the home screen is in "<language>"
+    And the game screen is in "<language>"
+    When the player opens the ranking
+    Then the ranking screen is in "<language>"
+    When the player goes back from the ranking and opens the settings screen
+    And the player chooses "Português" in the language sheet
+    Then the settings screen is in "Português"
+
+    Examples:
+      | language |
+      | English  |
+      | Español  |
+
+  @language
+  Scenario: 8.17 Changing the app language with a game open keeps the same game
+    Given the app is open on the home screen
+    And the player starts a game
+    And the player guesses the letters "E"
+    When the app language is changed to English in the phone settings with the game open
+    Then the game screen is in English with the same category, letters and errors left
+    And every guessed key is disabled

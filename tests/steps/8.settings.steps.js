@@ -2,10 +2,11 @@ import { Given, When, Then } from '@wdio/cucumber-framework'
 import { expect, driver } from '@wdio/globals'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
-import { HomePage } from '../pages/HomePage.js'
-import { GamePage } from '../pages/GamePage.js'
-import { SettingsPage, SETTINGS, DELETE_DIALOG } from '../pages/SettingsPage.js'
-import { disableBrowsers, hasLightStatusBar, listBrowsers, openedBrowserUrl, restoreNetwork, setNightMode, shell } from '../support/device.js'
+import { HomePage, HOME } from '../pages/HomePage.js'
+import { GamePage, GAME } from '../pages/GamePage.js'
+import { RankingPage, RANKING } from '../pages/RankingPage.js'
+import { SettingsPage, SETTINGS, LANGUAGE, DELETE_DIALOG } from '../pages/SettingsPage.js'
+import { disableBrowsers, hasLightStatusBar, listBrowsers, openedBrowserUrl, restoreNetwork, setAppLanguage, setNightMode, shell } from '../support/device.js'
 import { QaAccountService, qaCredentials } from '../services/QaAccountService.js'
 import { launchApp, launchWithExtras, waitForStartScreen, killApp } from '../support/appLifecycle.js'
 import { loadEnv } from '../support/loadEnv.js'
@@ -370,4 +371,108 @@ Then('the app logged that there was no browser and the settings screen is still 
   expect(log).not.toMatch(/event settings privacy opened/)
   expect(await driver.getCurrentPackage()).toBe(env.app.appPackage)
   expect(await settings().labelOf(SETTINGS.privacy)).toBe('Política de privacidade')
+})
+
+// ---- 8.16 / 8.17 The app in three languages (T-040, R6-09)
+
+const TEXTS = {
+  'Português': {
+    code: 'pt', settings: 'Configurações', look: 'APARÊNCIA', row: 'Idioma',
+  },
+  English: {
+    code: 'en', settings: 'Settings', look: 'APPEARANCE', row: 'Language',
+    home: { title: 'Save the Stickman', subtitle: 'Guess the word before the stickman is gone.', play: 'Play' },
+    game: 'Game', category: 'Category: ', tabs: ['Daily', 'Weekly', 'Monthly'],
+  },
+  'Español': {
+    code: 'es', settings: 'Configuración', look: 'APARIENCIA', row: 'Idioma',
+    home: { title: 'Salva al Monigote', subtitle: 'Adivina la palabra antes de que desaparezca el monigote.', play: 'Jugar' },
+    game: 'Partida', category: 'Categoría: ', tabs: ['Diario', 'Semanal', 'Mensual'],
+  },
+}
+
+// The screen is rebuilt when the language changes: poll a text until it is in the new language, assert the last read.
+async function expectText(page, tag, expected) {
+  let shown = ''
+  await driver.waitUntil(async () => {
+    shown = await page.textOf(tag).catch(() => shown)
+    return shown === expected
+  }, { timeout: 10000, interval: 500 }).catch(() => {})
+  expect(shown).toBe(expected)
+}
+
+When('the player chooses {string} in the language sheet', async (language) => {
+  await settings().tap(SETTINGS.language)
+  await settings().waitForVisible(LANGUAGE.title)
+  const { code } = TEXTS[language]
+  expect(await settings().labelOf(LANGUAGE.option(code))).toBe(language)
+  expect(await settings().attribute(LANGUAGE.option(code), 'selected')).toBe('false')
+  await settings().tap(LANGUAGE.option(code))
+  await settings().waitForGone(LANGUAGE.title)
+})
+
+Then('the settings screen is in {string}', async (language) => {
+  const text = TEXTS[language]
+  await expectText(settings(), SETTINGS.title, text.settings)
+  expect(await settings().textOf(SETTINGS.sectionLook)).toBe(text.look)
+  expect(await settings().labelOf(SETTINGS.language)).toBe(`${text.row} ${language}`)
+})
+
+Then('the home screen is in {string}', async (language) => {
+  const { home } = TEXTS[language]
+  const page = new HomePage(driver)
+  await page.waitUntilLoaded()
+  await expectText(page, HOME.title, home.title)
+  expect(await page.textOf(HOME.subtitle)).toBe(home.subtitle)
+  expect(await page.labelOf(HOME.play)).toBe(home.play)
+})
+
+When('the app is killed and reopened', async () => {
+  await killApp(driver)
+  await launchApp(driver)
+  expect(await waitForStartScreen(driver)).toBe('home_text_title')
+})
+
+Then('the game screen is in {string}', async (language) => {
+  const game = new GamePage(driver)
+  await new HomePage(driver).tapPlay()
+  await game.waitUntilLoaded()
+  expect(await game.textOf(GAME.title)).toBe(TEXTS[language].game)
+  expect((await game.textOf(GAME.category)).startsWith(TEXTS[language].category)).toBe(true)
+  await game.tapBack()
+})
+
+Then('the ranking screen is in {string}', async (language) => {
+  const ranking = new RankingPage(driver)
+  const tabs = []
+  for (const tab of [RANKING.tabDaily, RANKING.tabWeekly, RANKING.tabMonthly]) tabs.push(await ranking.labelOf(tab))
+  expect(tabs).toEqual(TEXTS[language].tabs)
+})
+
+When('the player goes back from the ranking and opens the settings screen', async () => {
+  const home = new HomePage(driver)
+  await home.tap(RANKING.back)
+  await home.waitUntilLoaded()
+  await home.tap(SETTINGS.open)
+  await settings().waitUntilLoaded()
+})
+
+// The activity is rebuilt under the open game, which the in-app sheet (reached from Home) cannot do.
+When('the app language is changed to English in the phone settings with the game open', async function () {
+  this.wordBefore = await new GamePage(driver).wordDescription()
+  await setAppLanguage(driver, 'en')
+})
+
+// "Palavra: 1 letra oculta, E" and "Word: 1 hidden letter, E" → "1, E": the word without its language.
+const wordOf = (description) => description.replace(/^[^:]+: /, '').replace(/(\d+) (letras? ocultas?|hidden letters?)/g, '$1')
+
+Then('the game screen is in English with the same category, letters and errors left', async function () {
+  const game = new GamePage(driver)
+  await expectText(game, GAME.title, TEXTS.English.game)
+  await game.waitUntilLoaded()
+  expect(await game.textOf(GAME.category)).toBe(this.game.category.replace(/^Categoria: /, TEXTS.English.category))
+  const description = await game.wordDescription()
+  expect(description).toMatch(/^Word: .*hidden letter/)
+  expect(wordOf(description)).toBe(wordOf(this.wordBefore))
+  expect(await game.errorsLeft()).toBe(this.guesses.at(-1).errorsAfter)
 })

@@ -218,3 +218,15 @@ export async function openedBrowserUrl(driver, host, onPage = async () => {}) {
   })
   return url
 }
+
+// The app's own language, as set in the phone settings (Android 13+ per-app language). Scenarios tagged `@language`
+// clear it at the end, so the app follows the phone again and the next text checks read Portuguese.
+export async function setAppLanguage(driver, code) {
+  await shell(driver, 'cmd', ['locale', 'set-app-locales', env.app.appPackage, '--user', '0', '--locales', code])
+}
+
+export async function restoreAppLanguage(driver) {
+  await shell(driver, 'cmd', ['locale', 'set-app-locales', env.app.appPackage, '--user', '0'])
+  const now = String(await shell(driver, 'cmd', ['locale', 'get-app-locales', env.app.appPackage, '--user', '0']))
+  if (!/\[\]/.test(now)) throw new Error(`app language not cleared: ${now.trim()}`)
+}

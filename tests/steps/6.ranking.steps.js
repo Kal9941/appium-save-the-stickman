@@ -371,7 +371,7 @@ Then('no turn card is shown again', async () => {
   expect(await QaAccountService.unseenTurns()).toEqual([])
 })
 
-// ---- 6.10–6.16 Report and hide nicknames (T-039, R6-08; QA data: db S-009, S-010 `qa_seed_reports`)
+// ---- 6.10–6.17 Report and hide nicknames (T-039, R6-08; QA data: db S-009…S-011 `qa_seed_reports`)
 
 const nicknameDialog = () => new NicknameDialog(driver)
 
@@ -542,4 +542,12 @@ Given('the QA account has used every report of today and another QA player is in
 
 Then('the daily report limit notice is shown', async () => {
   expect(await noticeText('notice_info')).toBe('Você já fez muitas denúncias hoje. Tente amanhã.')
+})
+
+Given('the QA account has used every report of this week and another QA player is in the ranking', async function () {
+  await seedTarget(this, 'week_limit', 'visible')
+})
+
+Then('the weekly report limit notice is shown', async () => {
+  expect(await noticeText('notice_info')).toBe('Você já fez muitas denúncias nesta semana. Tente na próxima.')
 })

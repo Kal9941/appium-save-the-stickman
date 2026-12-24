@@ -11,7 +11,7 @@ import { startScenarioEvidence, finishScenarioEvidence } from './tests/support/e
 import { resetAppState, launchApp, waitForStartScreen } from './tests/support/appLifecycle.js'
 import { SupabaseService } from './tests/services/SupabaseService.js'
 import {
-  ensureAdbRoot, restoreClock, restoreNetwork, restoreNightMode, setNotificationPermission, stopAppiumSettings, restoreBrowsers,
+  ensureAdbRoot, restoreClock, restoreNetwork, restoreNightMode, setNotificationPermission, stopAppiumSettings, restoreAppLanguage, restoreBrowsers,
 } from './tests/support/device.js'
 import {
   selectApk, verifyManifest, installApk, clearAndVerifyData, recordApkUsed,
@@ -126,6 +126,7 @@ export const sharedConfig = {
     if (hasTag(world, '@clock')) await restoreClock(driver).catch((e) => console.error(`restoreClock failed: ${e.message}`))
     if (hasTag(world, '@night_mode')) await restoreNightMode(driver).catch((e) => console.error(`restoreNightMode failed: ${e.message}`))
     if (hasTag(world, '@no_browser')) await restoreBrowsers(driver).catch((e) => console.error(`restoreBrowsers failed: ${e.message}`))
+    if (hasTag(world, '@language')) await restoreAppLanguage(driver).catch((e) => console.error(`restoreAppLanguage failed: ${e.message}`))
   },
 
   // Runs once, passing or failing: leaves no Appium helper using the phone's location. Never fails the run.
