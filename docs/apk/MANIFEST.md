@@ -334,3 +334,13 @@
   - b211e2e docs(release): record the closed test prerequisites (#6)
   - 1900633 fix(theme): make the status bar icons follow the app theme (#5)
 - SHA-256: 124bdec3e7516b078aff485b1f296f474d4348e4f29b4b1ff84ec1f0a5fbd902
+
+## T-040_20261224-1620.apk
+- Commit: 73cbcdd+dirty · Built: 2026-12-24 16:21 · Flavor: devDebug · versionName 0.11.0.1 · versionCode 32
+- Requests: T-040
+- Changes since previous APK:
+  - 73cbcdd feat(i18n): portuguese, english and spanish texts with a language option (#16)
+  - 5998443 docs(i18n): add the languages plan, part 1 (#15)
+  - ad8f359 docs(i18n): add the three languages design (#14)
+  - fed831a docs(ranking): close the nickname reports item (#13)
+- SHA-256: 80df7c5127a2dd4cb198776d01a2c4b2e9851f5f8af4772234f7edf53b3f4af8
