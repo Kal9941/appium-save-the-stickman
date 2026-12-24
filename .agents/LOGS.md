@@ -5,6 +5,7 @@
 
 ## 1. Validations and increments
 > One line per event, most recent first: `- <YYYY-MM-DD> (<session>) · <scenario/identifiers> · request · result`.
+- 2026-12-24 (Appium) · T-040 (app) · passed: three languages and the weekly report limit (6.17, 8.16, 8.17); acknowledged by the app. Not validated: a phone in a language without texts, the 9:00 reminder in the language, the reset hour in another time zone.
 - 2026-12-24 (Appium) · new 6.17, 8.16 (2 examples), 8.17 (signed off); 1.1, 5.2, 5.8, 6.1, 6.16, 8.1, 8.2, 8.4, 8.5 re-run · `T-040` (app), `Q-009` · passed on the A25 (USB, `T-040_20261224-1620.apk`); new ones green 2x, each seen red once with a temporary change. First attempt killed before any test: computer short of memory.
 - 2026-12-24 (Appium) · S-011 (db) · done: report limits 3 a day (`JF024`) and 7 a week (`JF027`), both checked through the API with the QA account; acknowledged. 6.16 green once on the A25 with the new limit (`T-039_20261223-1904.apk`), after one red run while the app's session was using the phone.
 - 2026-12-24 (Appium) · 6.16 · operator request (`JF024`) · signed off; 2 green isolated runs on the A25 (`T-039_20261223-1904.apk`), seen red once with a wrong expected text.
