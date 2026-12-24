@@ -8,7 +8,7 @@
 - **Device for now (operator, 2026-12-12):** the operator's phone over **USB** (`DEVICE_UDID=<usb-serial>`), installing the `T-NNN` APK from `docs/apk/` (`[R-APK]`), until the AVD (`P0-02`) exists.
 - **Queues** (open or unacknowledged only; closed requests in `LOGS.md` §1):
   - `T-NNN` received (§6): none open
-  - `Q-NNN` sent (app §7): `Q-008` done, acknowledged 2026-12-21 · `S-NNN` sent (db §6): `S-008` done, acknowledged 2026-12-21; `S-010` done, acknowledged 2026-12-24.
+  - `Q-NNN` sent (app §7): `Q-009` open (weekly report limit notice) · `S-NNN` sent (db §6): `S-008` done, acknowledged 2026-12-21; `S-011` open (report limits 3 a day, 7 a week).
 - **Last commit:** 2026-12-24, daily report limit (6.16), `P0-03` and `P1-01` closed; before it `aed85d3`, `T-039` scenarios.
 - **Repository:** branch `main`, first commit 2026-12-12 (framework + 9 scenarios + README); remote `origin` = github.com/Kal9941/appium-save-the-stickman (public; renamed from `appium-jogo-forca`).
 
@@ -28,6 +28,7 @@
 ---
 
 ## 3. Operator decisions
+- 2026-12-24: nickname reports limited to **3 a day and 7 a week** (was 20 a day); asked with `S-011` (db) and `Q-009` (app). 6.16 re-runs after `S-011`; the weekly limit gets its own scenario.
 - 2026-12-21: `T-004` closed; its items 3–4 (guest **with** points linking to Google, D-34 discard dialog) stay manual, outside the suite.
 - 2026-12-14 (`T-008`): the QA account always uses an obvious test nickname (`qa_teste_<6>`, `freeNickname`), never a real name — it shows in the `dev` ranking; Google link of a guest **with** points (D-34) stays manual; 4.11 may leave the app signed in to the device's Google account (the next scenario's reset clears it).
 - 2026-12-13: `[R-SCOPE]` — test only what the app (`T-NNN`) or the operator requests; regression (whole suite) only with the operator's express approval.
