@@ -1,15 +1,15 @@
 # ROADMAP.md — Status, Backlog, Findings and the T Queue · appium-save-the-stickman
 
-> **Updated:** 2026-12-23 · **How to read:** hot up to `<!-- end-hot -->` — §1 status, §2 backlog table, §3 operator decisions, §4 open findings. Cold: §6 `T-NNN` queue (from the app), §8 item bodies. History: `LOGS.md`.
+> **Updated:** 2026-12-24 · **How to read:** hot up to `<!-- end-hot -->` — §1 status, §2 backlog table, §3 operator decisions, §4 open findings. Cold: §6 `T-NNN` queue (from the app), §8 item bodies. History: `LOGS.md`.
 
 ## 1. Status
 - **Phase:** running — framework built (`P0-01`, 2026-12-12); scenarios run on the operator's phone over USB with the immutable `T-NNN` APKs in `docs/apk/` since `T-001` (2026-12-13). The dedicated AVD (`P0-02`) is still pending, so `P0-01` stays open by its own criterion (§8).
-- **84 scenarios** (1.1–1.3 · 2.1–2.11, 2.11 with 2 examples · 3.1–3.2 · 4.1–4.18 · 5.1–5.12 · 6.1–6.15 · 7.1–7.7 · 8.1–8.15) — same source as `PROJECT_CONTEXT.md` §1. Active `@wip`/`@skip`: none; all 84 signed off. <!-- R-COUNT -->
+- **85 scenarios** (1.1–1.3 · 2.1–2.11, 2.11 with 2 examples · 3.1–3.2 · 4.1–4.18 · 5.1–5.12 · 6.1–6.16 · 7.1–7.7 · 8.1–8.15) — same source as `PROJECT_CONTEXT.md` §1. Active `@wip`/`@skip`: none; all 85 signed off. <!-- R-COUNT -->
 - **Device for now (operator, 2026-12-12):** the operator's phone over **USB** (`DEVICE_UDID=<usb-serial>`), installing the `T-NNN` APK from `docs/apk/` (`[R-APK]`), until the AVD (`P0-02`) exists.
 - **Queues** (open or unacknowledged only; closed requests in `LOGS.md` §1):
   - `T-NNN` received (§6): none open
-  - `Q-NNN` sent (app §7): `Q-008` done, acknowledged 2026-12-21 · `S-NNN` sent (db §6): `S-008` done, acknowledged 2026-12-21; `S-009` done, acknowledged 2026-12-23.
-- **Last commit:** 2026-12-23, `T-039` scenarios (report and hide nicknames, terms of use); before it `3bdeedd`, known-word, nickname and no browser scenarios.
+  - `Q-NNN` sent (app §7): `Q-008` done, acknowledged 2026-12-21 · `S-NNN` sent (db §6): `S-008` done, acknowledged 2026-12-21; `S-010` done, acknowledged 2026-12-24.
+- **Last commit:** 2026-12-24, daily report limit (6.16), `P0-03` and `P1-01` closed; before it `aed85d3`, `T-039` scenarios.
 - **Repository:** branch `main`, first commit 2026-12-12 (framework + 9 scenarios + README); remote `origin` = github.com/Kal9941/appium-save-the-stickman (public; renamed from `appium-jogo-forca`).
 
 ---
@@ -21,8 +21,6 @@
 |---|---|---|---|
 | P0-01 | Framework bootstrap | Built 2026-12-12; pending the first live run on the AVD with a real APK | §8 |
 | P0-02 | Dedicated AVD | Emulator with BRT timezone and DNS; port 4723 | §8 |
-| P0-03 | Test data request | `S-001` usable since 2026-12-13 (QA login `T-003`, credentials in `env.local.json`); `S-002` raised anon sign-ins | §8 |
-| P1-01 | R1 coverage | 11 scenarios signed off (2.7/7.2 from `T-001`); win/score/level up/accent/hint limit covered and signed off 2026-12-23 (2.9–2.11) | §8 |
 | P1-02 | R2 coverage | account, nickname, Google sign-in, rankings, word of the day, reminder, deletion and privacy link covered; nickname prompt after the daily word (5.12) and the "no browser" notice (8.15) signed off 2026-12-23; left: only what waits for 2027-01-01 (§8) | §8 |
 | P2-01 | Inventory generator | `npm run inventory` → `PROJECT_CONTEXT.md` §6 and README coverage | §8 |
 | P2-02 | Appium showcase gaps (portfolio) | CI on an emulator, W3C Actions, background, parallel/cloud (failure video + logcat and the published Allure report done 2026-12-17; rotation and text input already in 6.x/4.10) | §8 |
@@ -70,12 +68,6 @@
 
 #### P0-02 Dedicated AVD
 - `-timezone America/Sao_Paulo -dns-server 8.8.8.8,1.1.1.1`; the app's session never installs here.
-
-#### P0-03 Test data request
-- Open `S-NNN` in `db-save-the-stickman/.agents/ROADMAP.md` §6 once the db has the `words` table: fixed words per difficulty/category (with accents, hyphen, space), test accounts (guest and Google-linked strategy, app `P-06`).
-
-#### P1-01 R1 coverage
-- Game: correct/wrong letter, accented reveal (C → Ç), 5 errors → loss, hints cost, category visible, resume after app kill; points and level thresholds.
 
 #### P1-02 R2 coverage
 - Waits for 2027-01-01: monthly turn card and monthly level (`T-023`). Manual by decision (§3): guest with points linking to Google (D-34). Not automatable: turn at 00:00 BRT (`T-009` item 6).

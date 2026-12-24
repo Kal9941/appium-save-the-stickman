@@ -8,7 +8,7 @@
 ![Supabase](https://img.shields.io/badge/Backend-real%20Supabase%20dev-3FCF8E?style=for-the-badge&logo=supabase&logoColor=white)
 [![AI Governance](https://img.shields.io/badge/AI%20Governance-ACF-blueviolet?style=for-the-badge)](#-ai-agent-governance-agents)
 
-> **84 tests** · Android (UiAutomator2) · *Salve o Boneco*, a Kotlin + Jetpack Compose hangman game, driven end to end against its real Supabase `dev` database with no mocks — every expected text is computed from the live config tables at run time. <!-- R-COUNT -->
+> **85 tests** · Android (UiAutomator2) · *Salve o Boneco*, a Kotlin + Jetpack Compose hangman game, driven end to end against its real Supabase `dev` database with no mocks — every expected text is computed from the live config tables at run time. <!-- R-COUNT -->
 
 [![Allure Report](https://img.shields.io/badge/Allure%20report-view%20live%20%E2%86%92-FF6A00?style=for-the-badge)](https://kal9941.github.io/appium-save-the-stickman/)
 
@@ -122,10 +122,10 @@ The app, the database and this suite live in three repositories that talk throug
 | `tests/features/3.levels.feature` | every level with threshold, word mix and state; "how to earn points" from the rules; back to Home; the scoring help with its worked example and sections computed from the config | 2 |
 | `tests/features/4.account.feature` | dev QA login and QA guest, account and sign-out (stay / sign out / offline), Google sheet cancel log, nickname rules and filter, Google sign-in, no email sign-in entry (email login hidden), one free nickname change then paid, first nickname choice, terms of use link | 18 |
 | `tests/features/5.daily.feature` | word of the day: card available / in progress / done, daily game badge, lost and won daily result, guest lock, streak and its milestone bonus (seeded through a QA helper), one status read per return to Home (app debug log), the daily reminder (run on demand: shown, skipped when played, notification opens Home) and the notification permission asked once; a win without a nickname asks for one, then shows the position | 12 |
-| `tests/features/6.ranking.feature` | daily, weekly and monthly points ranking with the own row, quick tab switching, portrait when the phone is turned, guest login dialog, own history sheet, the result card of a closed day or week (texts, both buttons, system back, shown once, oldest first), hiding and reporting another player (masked row, cancel, offline, under review) and a refused nickname | 15 |
+| `tests/features/6.ranking.feature` | daily, weekly and monthly points ranking with the own row, quick tab switching, portrait when the phone is turned, guest login dialog, own history sheet, the result card of a closed day or week (texts, both buttons, system back, shown once, oldest first), hiding and reporting another player (masked row, cancel, offline, daily limit, under review) and a refused nickname | 16 |
 | `tests/features/7.offline.feature` | no connection → offline screen on launch and on starting a game; connection back + retry; offline practice: free hints and their double-tap guard, win, loss and the connection returning mid word, the word read from the pack inside the APK under test (`@offline`, network always restored) | 7 |
 | `tests/features/8.settings.feature` | dark mode saved across restarts, guest account section, Google sheet cancel, app version, daily reminder on/off for a signed-in player and none for guests, data deletion (keep, confirm, offline) and account deletion (dialog kept, and confirmed on a disposable account), privacy policy link opened in the browser and its warning on a phone with no browser (turned off for the scenario, then restored), status bar icons following the app theme | 15 |
-| **Total** | **Home · Game · Points and levels · Account · Word of the day · Ranking · Offline · Settings** | **84** <!-- R-COUNT --> |
+| **Total** | **Home · Game · Points and levels · Account · Word of the day · Ranking · Offline · Settings** | **85** <!-- R-COUNT --> |
 
 The scenario-by-scenario inventory and the coverage matrix live in [`.agents/PROJECT_CONTEXT.md`](.agents/PROJECT_CONTEXT.md).
 
