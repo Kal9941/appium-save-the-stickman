@@ -344,3 +344,28 @@
   - ad8f359 docs(i18n): add the three languages design (#14)
   - fed831a docs(ranking): close the nickname reports item (#13)
 - SHA-256: 80df7c5127a2dd4cb198776d01a2c4b2e9851f5f8af4772234f7edf53b3f4af8
+
+## T-041_20261225-1744.apk
+- Commit: 0eb4585 · Built: 2026-12-25 17:45 · Flavor: devDebug · versionName 0.12.0.1 · versionCode 33
+- Requests: T-041
+- Changes since previous APK:
+  - 0eb4585 feat(i18n): words by language in games, word of the day and practice (#21)
+  - 3149815 docs: archive Q-009 and record the result of T-040 (#20)
+  - 639d58a ci: publish the test results as an allure report (#19)
+  - 0a093fc ci: keep the junit results of every run for 90 days (#18)
+  - 5843ef9 docs(agents): record languages part 1 and the 0.11.0.1 upload (#17)
+- SHA-256: 48a70aaf803bc577f9b6806f1815d268e9d0d0cc6b3fb7daa37390dc018a2e21
+
+## T-042_20261225-1941.apk
+- Commit: 0a6b6be · Built: 2026-12-25 19:42 · Flavor: devDebug · versionName 0.13.0.1 · versionCode 34
+- Requests: T-042
+- Changes since previous APK:
+  - 0a6b6be feat(guide): guided first game with a welcome bonus (#22)
+- SHA-256: 77a807d8ce4fd99f6dc022af309b0e5561d52eea04821806e43652966ef40051
+
+## T-043_20261225-2057.apk
+- Commit: 9c9f19c · Built: 2026-12-25 20:57 · Flavor: devDebug · versionName 0.13.1.1 · versionCode 35
+- Requests: T-043
+- Changes since previous APK:
+  - 9c9f19c fix(guide): close the minor findings and add practice in English and Spanish (#23)
+- SHA-256: e05468e0d2a20d7fa8653b1ad92780163df0e7a4bc679eb4f0d0e548bb2c43c3

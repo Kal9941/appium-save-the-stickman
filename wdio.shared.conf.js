@@ -8,7 +8,7 @@ import { loadEnv } from './tests/support/loadEnv.js'
 import { getSessionLabel } from './tests/support/sessionLabel.js'
 import { artifactBase, captureFailureArtifacts, logClassifiedFailure } from './tests/support/failureArtifacts.js'
 import { startScenarioEvidence, finishScenarioEvidence } from './tests/support/evidence.js'
-import { resetAppState, launchApp, waitForStartScreen } from './tests/support/appLifecycle.js'
+import { resetAppState, launchWithExtras, waitForStartScreen } from './tests/support/appLifecycle.js'
 import { SupabaseService } from './tests/services/SupabaseService.js'
 import {
   ensureAdbRoot, restoreClock, restoreNetwork, restoreNightMode, setNotificationPermission, stopAppiumSettings, restoreAppLanguage, restoreBrowsers,
@@ -104,7 +104,8 @@ export const sharedConfig = {
     // Notification permission granted before launch, so its once-only prompt (app T-016) never blocks a
     // scenario; `@notify_prompt` starts from the fresh-install state instead (revoked, flags cleared).
     await setNotificationPermission(driver, !hasTag(world, '@notify_prompt'))
-    await launchApp(driver)
+    // A new guest's "Jogar" opens the guided first game (app R6-10, `T-042`): marked as seen, except in `@guide`.
+    await launchWithExtras(driver, { qa_guide: String(hasTag(world, '@guide')) })
     await waitForStartScreen(driver)
   },
 

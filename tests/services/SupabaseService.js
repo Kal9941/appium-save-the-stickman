@@ -76,4 +76,9 @@ export const SupabaseService = {
   async categoryNames() {
     return (await this.select('categories', 'select=name')).map((c) => c.name)
   },
+
+  // Category names of one language (`pt` | `en` | `es`, F-018).
+  async categoryNamesIn(language) {
+    return (await this.select('categories', `select=name&language=eq.${language}`)).map((c) => c.name)
+  },
 }

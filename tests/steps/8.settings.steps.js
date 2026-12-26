@@ -5,6 +5,7 @@ import path from 'node:path'
 import { HomePage, HOME } from '../pages/HomePage.js'
 import { GamePage, GAME } from '../pages/GamePage.js'
 import { RankingPage, RANKING } from '../pages/RankingPage.js'
+import { DailyCard } from '../pages/DailyCard.js'
 import { SettingsPage, SETTINGS, LANGUAGE, DELETE_DIALOG } from '../pages/SettingsPage.js'
 import { disableBrowsers, hasLightStatusBar, listBrowsers, openedBrowserUrl, restoreNetwork, setAppLanguage, setNightMode, shell } from '../support/device.js'
 import { QaAccountService, qaCredentials } from '../services/QaAccountService.js'
@@ -375,17 +376,37 @@ Then('the app logged that there was no browser and the settings screen is still 
 
 // ---- 8.16 / 8.17 The app in three languages (T-040, R6-09)
 
-const TEXTS = {
+export const TEXTS = {
   'Português': {
     code: 'pt', settings: 'Configurações', look: 'APARÊNCIA', row: 'Idioma',
+    note: 'Uma partida já começada continua no idioma dela. A próxima vem no novo.',
   },
   English: {
     code: 'en', settings: 'Settings', look: 'APPEARANCE', row: 'Language',
+    note: 'A game you already started stays in its language. The next one comes in the new one.',
+    noWord: 'Couldn’t start: there are no words available yet.',
+    offline: {
+      title: 'No connection', retry: 'Try again', practice: 'Practice without internet',
+      footer: 'Practice words give no points and don’t count for the ranking.',
+    },
+    practice: {
+      title: 'Practice', badge: 'Practice · no points', hint: 'Free hint', won: 'You got it!',
+      note: 'Practice gives no points. Go online and the next word counts.',
+    },
     home: { title: 'Save the Stickman', subtitle: 'Guess the word before the stickman is gone.', play: 'Play' },
     game: 'Game', category: 'Category: ', tabs: ['Daily', 'Weekly', 'Monthly'],
   },
   'Español': {
     code: 'es', settings: 'Configuración', look: 'APARIENCIA', row: 'Idioma',
+    note: 'Una partida ya empezada sigue en su idioma. La próxima viene en el nuevo.',
+    offline: {
+      title: 'Sin conexión', retry: 'Intentar de nuevo', practice: 'Practicar sin internet',
+      footer: 'En la práctica, las palabras no dan puntos ni cuentan para el ranking.',
+    },
+    practice: {
+      title: 'Práctica', badge: 'Práctica · sin puntos', hint: 'Pista gratis', won: '¡Acertaste!',
+      note: 'La práctica no da puntos. Con internet, la próxima sí.',
+    },
     home: { title: 'Salva al Monigote', subtitle: 'Adivina la palabra antes de que desaparezca el monigote.', play: 'Jugar' },
     game: 'Partida', category: 'Categoría: ', tabs: ['Diario', 'Semanal', 'Mensual'],
   },
@@ -405,8 +426,15 @@ When('the player chooses {string} in the language sheet', async (language) => {
   await settings().tap(SETTINGS.language)
   await settings().waitForVisible(LANGUAGE.title)
   const { code } = TEXTS[language]
+  // The note under the options is in the language still on screen (`T-041`).
+  const current = []
+  for (const text of Object.values(TEXTS)) {
+    if ((await settings().attribute(LANGUAGE.option(text.code), 'checked')) === 'true') current.push(text)
+  }
+  expect(current.length).toBe(1)
+  expect(await settings().textOf(LANGUAGE.note)).toBe(current[0].note)
   expect(await settings().labelOf(LANGUAGE.option(code))).toBe(language)
-  expect(await settings().attribute(LANGUAGE.option(code), 'selected')).toBe('false')
+  expect(await settings().attribute(LANGUAGE.option(code), 'checked')).toBe('false')
   await settings().tap(LANGUAGE.option(code))
   await settings().waitForGone(LANGUAGE.title)
 })
@@ -433,9 +461,11 @@ When('the app is killed and reopened', async () => {
   expect(await waitForStartScreen(driver)).toBe('home_text_title')
 })
 
-Then('the game screen is in {string}', async (language) => {
+// The word of the day, not "Play": the QA account has normal words only in Portuguese (`JF008`, 2.13) since games
+// come in the app's language (`T-041`).
+Then('the word of the day game screen is in {string}', async (language) => {
   const game = new GamePage(driver)
-  await new HomePage(driver).tapPlay()
+  await new DailyCard(driver).open()
   await game.waitUntilLoaded()
   expect(await game.textOf(GAME.title)).toBe(TEXTS[language].game)
   expect((await game.textOf(GAME.category)).startsWith(TEXTS[language].category)).toBe(true)

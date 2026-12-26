@@ -10,6 +10,7 @@ export const SETTINGS = {
   sectionAccount: 'settings_text_section_account',
   language: 'settings_button_language', // R6-09, `T-040`
   languageName: 'settings_text_language',
+  howto: 'settings_button_howto', // R6-10, `T-042`: replays the guide
   darkRow: 'settings_row_dark',
   darkSwitch: 'settings_switch_dark',
   loadingAccount: 'settings_loading_account',
@@ -31,10 +32,11 @@ export const SETTINGS = {
   notifyHint: 'settings_text_notify_hint',
 }
 
-// Language sheet (R6-09, `T-040`; app §10.9). The names are never translated; `selected` marks the current one.
+// Language sheet (R6-09, `T-040`; app §10.9). The names are never translated; `checked` marks the current one (dump 2026-12-25: `selected` is always "false").
 export const LANGUAGE = {
   title: 'language_text_title',
   option: (code) => `language_button_${code}`,
+  note: 'language_text_note', // `T-041`
   close: 'language_button_close',
 }
 

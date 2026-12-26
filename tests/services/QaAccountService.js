@@ -82,10 +82,11 @@ export const QaAccountService = {
     if (result.status !== 200 && result.status !== 204) throw new Error(`rpc_error: qa_clear_nickname answered ${result.status} ${JSON.stringify(result.body)}`)
   },
 
-  // Today's word of the day for the QA account (db `daily_status`, F-006) → `{ state, errorsLeft, won, … }`.
-  async dailyStatus() {
+  // Today's word of the day for the QA account (db `daily_status`, F-006) → `{ state, gameId, errorsLeft, won, … }`.
+  // `language` only matters before today's attempt starts (F-018).
+  async dailyStatus(language = 'pt') {
     const token = await this.signIn()
-    const result = await call('/rest/v1/rpc/daily_status', { body: {}, token })
+    const result = await call('/rest/v1/rpc/daily_status', { body: { p_language: language }, token })
     if (result.status !== 200) throw new Error(`rpc_error: daily_status answered ${result.status} ${JSON.stringify(result.body)}`)
     return result.body
   },

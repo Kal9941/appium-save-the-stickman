@@ -7,6 +7,12 @@ import { LevelUpPage, LEVEL_UP } from '../pages/LevelUpPage.js'
 import { SupabaseService } from '../services/SupabaseService.js'
 import { QaAccountService } from '../services/QaAccountService.js'
 import { launchApp, waitForStartScreen, killApp } from '../support/appLifecycle.js'
+import { disableNetwork, shell, switchRadiosOn } from '../support/device.js'
+import { GuidePage, GUIDE } from '../pages/GuidePage.js'
+import { SettingsPage, SETTINGS } from '../pages/SettingsPage.js'
+import { TEXTS } from './8.settings.steps.js'
+import { freeNickname, noticeText } from './4.account.steps.js'
+import { expectOwnRowRanked } from './6.ranking.steps.js'
 import { loadEnv } from '../support/loadEnv.js'
 
 const env = loadEnv()
@@ -375,4 +381,325 @@ Then('the game shows {int} hints as the maximum of level {int} and offers no oth
   expect(await game().textOf(GAME.hintLabel)).toBe(`Dica ${count} de ${count}`)
   expect(await game().count(GAME.hintButton)).toBe(0)
   expect(await game().count(GAME.hint(count))).toBe(0)
+})
+
+// ---- 2.12 / 2.13 Words in the app's language (T-041, R6-09)
+
+const categoryName = (text) => text.replace(/^[^:]+: /, '')
+
+// One `event game language <code>` per game started or resumed, in order (the log starts empty in every scenario).
+export async function loggedGameLanguages() {
+  const log = String(await shell(driver, 'run-as', [env.app.appPackage, 'cat', 'files/forca.log']))
+  return [...log.matchAll(/ event game language (\S+)/g)].map((m) => m[1])
+}
+
+// `world.gameLanguages` = what the log must show so far.
+export async function expectGameOpenedIn(world, language) {
+  const { code, category } = TEXTS[language]
+  world.gameLanguages = [...(world.gameLanguages ?? []), code]
+  expect(await loggedGameLanguages()).toEqual(world.gameLanguages)
+  expect(world.game.category.startsWith(category)).toBe(true)
+  expect(await SupabaseService.categoryNamesIn(code)).toContain(categoryName(world.game.category))
+}
+
+// The texts are in the new language, the game (category, letters, errors, logged language) is still the old one.
+export async function expectSameGameFrom(world, wordLanguage, textLanguage) {
+  await game().waitUntilLoaded()
+  const { code } = TEXTS[wordLanguage]
+  world.gameLanguages = [...world.gameLanguages, code]
+  const last = world.guesses.at(-1)
+  const now = await snapshot()
+  expect(await game().textOf(GAME.title)).toBe(TEXTS[textLanguage].game)
+  expect(now.category).toBe(`${TEXTS[textLanguage].category}${categoryName(world.game.category)}`)
+  expect(now.errorsLeft).toBe(last.errorsAfter)
+  expect(GamePage.hiddenCount(now.word)).toBe(last.hiddenAfter)
+  for (const { letter } of world.guesses) expect(await game().keyEnabled(letter)).toBe(false)
+  expect(await loggedGameLanguages()).toEqual(world.gameLanguages)
+}
+
+Then('the new game has a word in {string}', async function (language) {
+  await expectGameOpenedIn(this, language)
+})
+
+Then('the same game with the {string} word comes back with its texts in {string}', async function (wordLanguage, textLanguage) {
+  await expectSameGameFrom(this, wordLanguage, textLanguage)
+})
+
+// Idle wait off from the tap on: the notice lasts ~3.5 s (`noticeText` turns it back on).
+When('the player taps play with no word in the language', async () => {
+  const home = new HomePage(driver)
+  await home.waitUntilLoaded()
+  await driver.updateSettings({ waitForIdleTimeout: 0 })
+  await home.tapPlay()
+})
+
+Then('the no words notice is shown in {string}', async (language) => {
+  expect(await noticeText('notice_error')).toBe(TEXTS[language].noWord)
+})
+
+Then('the player is back on the home screen and no game was started', async () => {
+  await new HomePage(driver).waitUntilLoaded()
+  expect(await game().count(GAME.word)).toBe(0)
+  expect(await loggedGameLanguages()).toEqual([])
+})
+
+// ---- 2.14–2.18 Guided first game and welcome bonus (T-042, R6-10)
+// The guide's word is fixed in the app (MAÇÃ in Portuguese), played on the device; only the bonus reaches the server.
+
+const guide = () => new GuidePage(driver)
+const GUIDE_WORD = 'MAÇÃ'
+const GUIDE_STEPS = 7
+// Letters not in MAÇÃ, besides the E of step 4.
+const GUIDE_MISSES = ['K', 'W', 'Y', 'X', 'Z', 'J', 'H']
+const ALL_STEPS = Array.from({ length: GUIDE_STEPS }, (_, i) => `step ${i + 1}`)
+
+// `event guide <...>` lines of the app log, in order ("step 1", "finished", "bonus granted"…).
+async function loggedGuide() {
+  const log = String(await shell(driver, 'run-as', [env.app.appPackage, 'cat', 'files/forca.log']))
+  return [...log.matchAll(/ event guide ([^\r\n]+)/g)].map((m) => m[1].trim())
+}
+
+async function expectGuideStep(n, balloon) {
+  expect(await guide().balloonWhen(balloon)).toBe(balloon)
+  expect(await guide().textOf(GUIDE.step)).toBe(`Passo ${n} de ${GUIDE_STEPS}`)
+}
+
+async function expectGuideIntro() {
+  expect(await guide().textOf(GUIDE.title)).toBe('Oi! Eu sou o Boneco.')
+  expect(await guide().textOf(GUIDE.body)).toBe('Descubra a palavra antes que eu suma.')
+  expect(await guide().labelOf(GUIDE.skip)).toBe('Pular')
+}
+
+const FREE_BALLOON = 'Agora é com você. Me salve!'
+
+// Step 7 has only the short balloon beside the figure, with no "Passo 7 de 7" (app design), until the first key.
+async function expectFreeStep() {
+  expect(await guide().balloonWhen(FREE_BALLOON)).toBe(FREE_BALLOON)
+  expect(await guide().labelOf(GUIDE.skip)).toBe('Pular')
+  expect((await loggedGuide()).at(-1)).toBe(`step ${GUIDE_STEPS}`)
+}
+
+// Steps 1 to 6, each with its text and its effect on the board; ends on the free step 7.
+async function playGuidedSteps() {
+  const { max_errors: max, hint_cost: cost } = await SupabaseService.gameRules()
+  await expectGuideIntro()
+  await guide().tapNew(GUIDE.start)
+  await expectGuideStep(2, `São ${GUIDE_WORD.length} letras, e a categoria já ajuda. Toque no A.`)
+  expect(await game().textOf(GAME.title)).toBe('Partida')
+  expect(await game().textOf(GAME.category)).toBe('Categoria: Frutas')
+  expect(GamePage.hiddenCount(await game().wordDescription())).toBe(GUIDE_WORD.length)
+  await guide().tapNew(GAME.key('A'))
+  await expectGuideStep(3, 'Boa! Uma letra abre todas as iguais, até com acento.')
+  expect(await game().wordDescription()).toBe('Palavra: 1 letra oculta, A, 1 letra oculta, Ã')
+  await guide().tapNew(GUIDE.next)
+  await expectGuideStep(4, 'Agora vamos errar de propósito. Toque no E.')
+  await guide().tapNew(GAME.key('E'))
+  await expectGuideStep(5, `Ai! Cada erro leva um pedaço de mim. No ${max}º, eu sumo.`)
+  expect(await game().errorsLeft()).toBe(max - 1)
+  await guide().tapNew(GUIDE.next)
+  await expectGuideStep(6, `Travou? Use uma dica. Ela custa ${cost} pontos, mas esta é por minha conta.`)
+  await guide().tapNew(GAME.hintButton)
+  await expectFreeStep()
+  expect(await game().count(HINT_DIALOG.dialog)).toBe(0)
+  expect((await game().textOf(GAME.hint(0))).length).toBeGreaterThan(0)
+}
+
+async function expectGuideWon() {
+  await guide().waitForVisible(GUIDE.word)
+  expect(await guide().textOf(GUIDE.title)).toBe('Você me salvou!')
+  expect(await guide().textOf(GUIDE.word)).toBe(GUIDE_WORD)
+  await guide().waitForGone(GUIDE.loadingBonus)
+}
+
+When('the new player taps play', async () => {
+  const home = new HomePage(driver)
+  await home.waitUntilLoaded()
+  await home.tapPlay()
+  await guide().waitForVisible(GUIDE.start, 20000)
+})
+
+When('the player follows the guide up to the free step', async () => {
+  await playGuidedSteps()
+})
+
+When('the player finds the last letters of the guide', async () => {
+  await guide().playLetter('M')
+  await guide().playLetter('C')
+})
+
+Then('the guide is won with the welcome bonus and the values of the next games', async () => {
+  const rules = await SupabaseService.gameRules()
+  const points = await SupabaseService.difficultyPoints()
+  await expectGuideWon()
+  expect(await guide().textOf(GUIDE.bonus)).toBe(`+${rules.welcome_bonus_points} pts`)
+  expect(await guide().textOf(GUIDE.bonusLabel)).toBe('Bônus de boas-vindas')
+  await guide().scrollUntilVisible(GUIDE.ruleHint)
+  expect(await guide().textOf(GUIDE.ruleWord)).toBe(`+${points.easy}, +${points.medium} ou +${points.hard}`)
+  expect(await guide().textOf(GUIDE.ruleErrors)).toBe(`+${rules.error_bonus}`)
+  expect(await guide().textOf(GUIDE.ruleHint)).toBe(`−${rules.hint_cost}`)
+  expect((await loggedGuide()).slice(-2)).toEqual(['finished', 'bonus granted'])
+})
+
+When('the guest goes through the sign-in, the example ranking and the example history', async () => {
+  await guide().tapNew(GUIDE.continue)
+  await guide().waitForVisible(GUIDE.later)
+  expect(await guide().textOf(GUIDE.title)).toBe('Quer guardar seus pontos e entrar no ranking?')
+  expect(await guide().labelOf(GUIDE.google)).toBe('Entrar com Google')
+  await guide().tapNew(GUIDE.later)
+  const ranking = 'É assim que funciona: tem ranking do dia, da semana e do mês. Para aparecer nele, entre com uma conta quando quiser.'
+  expect(await guide().balloonWhen(ranking)).toBe(ranking)
+  expect(await guide().textOf(GUIDE.example)).toBe('Exemplo')
+  await guide().tapNew(GUIDE.next)
+  await guide().waitForVisible(GUIDE.home)
+  expect(await guide().textOf(GUIDE.title)).toBe('Meu histórico')
+  expect(await guide().textOf(GUIDE.example)).toBe('Exemplo')
+  expect(await guide().labelOf(GUIDE.play)).toBe('Jogar valendo pontos')
+})
+
+When('the player goes home from the guide', async () => {
+  await guide().tapNew(GUIDE.home)
+})
+
+// Home reloads the profile after the guide: poll the points, assert the last read.
+async function expectHomePoints(points) {
+  const home = new HomePage(driver)
+  await home.waitUntilLoaded()
+  let shown = ''
+  await driver.waitUntil(async () => {
+    shown = await home.textOf(HOME.points).catch(() => shown)
+    return shown === `${points} pts`
+  }, { timeout: 15000, interval: 500 }).catch(() => {})
+  expect(shown).toBe(`${points} pts`)
+}
+
+Then('the home screen shows the points of the welcome bonus', async () => {
+  await expectHomePoints((await SupabaseService.gameRules()).welcome_bonus_points)
+})
+
+// A normal game logs its language, the guide never does; the guide log does not grow.
+async function expectNormalGame(guideBefore) {
+  await game().waitUntilLoaded()
+  expect(await game().count(GUIDE.balloon)).toBe(0)
+  expect(await game().count(GUIDE.step)).toBe(0)
+  for (const letter of ['a', 'e']) expect(await game().keyEnabled(letter)).toBe(true)
+  expect((await loggedGameLanguages()).length).toBeGreaterThan(0)
+  expect(await loggedGuide()).toEqual(guideBefore)
+}
+
+Then('playing again opens a normal game instead of the guide', async () => {
+  const before = await loggedGuide()
+  await new HomePage(driver).tapPlay()
+  await expectNormalGame(before)
+})
+
+// ---- 2.15
+
+When('the player misses until the stickman is gone', async () => {
+  const { max_errors: max } = await SupabaseService.gameRules()
+  for (const letter of GUIDE_MISSES.slice(0, max - 1)) await guide().playLetter(letter)
+})
+
+Then('the guide offers to try again', async () => {
+  const lost = 'Eu sumi! Sem problema: tente de novo.'
+  expect(await guide().balloonWhen(lost)).toBe(lost)
+  expect(await guide().labelOf(GUIDE.retry)).toBe('Tentar de novo')
+  expect(await loggedGuide()).toEqual(ALL_STEPS)
+})
+
+When('the player tries the guide again', async () => {
+  await guide().tapNew(GUIDE.retry)
+})
+
+Then('the guide is back at the start of the free step', async () => {
+  const { max_errors: max } = await SupabaseService.gameRules()
+  await expectFreeStep()
+  expect(await game().errorsLeft()).toBe(max - 1)
+  expect(await game().wordDescription()).toBe('Palavra: 1 letra oculta, A, 1 letra oculta, Ã')
+  expect(await game().keyEnabled(GUIDE_MISSES[0])).toBe(true)
+  expect(await game().keyEnabled('E')).toBe(false)
+})
+
+// ---- 2.16
+
+When('the player skips the guide', async () => {
+  await expectGuideIntro()
+  await guide().tapNew(GUIDE.skip)
+})
+
+Then('a normal game opens with no welcome bonus', async () => {
+  await expectNormalGame(['step 1', 'skipped'])
+})
+
+Then('the home screen still shows no points', async () => {
+  await expectHomePoints(0)
+})
+
+// ---- 2.17 The app reads the system's network state: radios off, not the per-package firewall
+
+When('the device loses its whole network', async () => {
+  await disableNetwork(driver, { radios: true })
+})
+
+Then('the guide is won with the bonus waiting for the connection', async () => {
+  const { welcome_bonus_points: bonus } = await SupabaseService.gameRules()
+  await expectGuideWon()
+  expect(await guide().textOf(GUIDE.bonusPending)).toBe(`Seus ${bonus} pontos chegam quando a conexão voltar.`)
+  expect(await guide().count(GUIDE.bonus)).toBe(0)
+  expect((await loggedGuide()).slice(-2)).toEqual(['finished', 'bonus pending'])
+})
+
+When('the player continues from the guide without a connection', async () => {
+  await guide().tapNew(GUIDE.continue)
+  await new HomePage(driver).waitForVisible(HOME.title, 20000)
+})
+
+// The notice lasts ~3.5 s and comes as soon as the network does: idle wait off, and no wait for the network first.
+When('the connection comes back and the bonus notice is shown', async () => {
+  const { welcome_bonus_points: bonus } = await SupabaseService.gameRules()
+  await driver.updateSettings({ waitForIdleTimeout: 0 })
+  await switchRadiosOn(driver)
+  await guide().waitForVisible('notice_success', 75000)
+  expect(await noticeText('notice_success')).toBe(`Seus ${bonus} pontos de boas-vindas chegaram!`)
+})
+
+// ---- 2.18
+
+Given('the QA account has a nickname, 0 points and no welcome bonus', async function () {
+  expect((await QaAccountService.resetPlayer(0)).totalPoints).toBe(0)
+  this.nickname = freeNickname()
+  expect((await QaAccountService.setNickname(this.nickname)).nickname).toBe(this.nickname)
+  await QaAccountService.markTurnsSeen() // or the turn cards of closed periods cover the ranking (R5-06)
+})
+
+When('the player replays the guide from the settings screen', async () => {
+  const settings = new SettingsPage(driver)
+  await settings.scrollUntilVisible(SETTINGS.howto)
+  expect(await settings.labelOf(SETTINGS.howto)).toBe('Como jogar Refaça a partida guiada')
+  await settings.tap(SETTINGS.howto)
+  await guide().waitForVisible(GUIDE.start, 20000)
+})
+
+Then('the guide shows the real ranking with the account\'s row and the bonus', async function () {
+  const { welcome_bonus_points: bonus } = await SupabaseService.gameRules()
+  await guide().tapNew(GUIDE.continue)
+  const mine = 'Este é você! Tem ranking do dia, da semana e do mês.'
+  expect(await guide().balloonWhen(mine)).toBe(mine)
+  expect(await guide().count(GUIDE.example)).toBe(0)
+  expect((await QaAccountService.ranking('daily')).me.totalPoints).toBe(bonus)
+  await expectOwnRowRanked('daily', this.nickname)
+})
+
+When('the player goes on to the example history', async () => {
+  await guide().tapNew(GUIDE.next)
+  await guide().waitForVisible(GUIDE.home)
+  expect(await guide().textOf(GUIDE.example)).toBe('Exemplo')
+})
+
+Then('the guide is won with no bonus card', async () => {
+  await expectGuideWon()
+  await guide().scrollUntilVisible(GUIDE.ruleHint) // the whole screen seen before the absence (`[R-AFP]`)
+  for (const tag of [GUIDE.bonusCard, GUIDE.bonus, GUIDE.bonusPending]) {
+    expect({ tag, count: await guide().count(tag) }).toEqual({ tag, count: 0 })
+  }
+  expect((await loggedGuide()).slice(-2)).toEqual(['finished', 'bonus already'])
 })

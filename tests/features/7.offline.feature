@@ -77,3 +77,23 @@ Feature: Offline
     Then only one free hint is shown
     When the player taps the free hint again after a second
     Then the second free hint is shown
+
+  # T-043: each language has its own practice words (T-041 had none in English and Spanish).
+  @offline @language
+  Scenario Outline: 7.8 Practicing without a connection in <language> plays and wins a word of that language
+    Given the app is open on the home screen
+    And the player opens the settings screen
+    And the player chooses "<language>" in the language sheet
+    And the player goes back from the settings screen
+    When the device loses its whole network and the app is reopened
+    Then the offline screen is in "<language>" and offers the practice
+    When the player starts practicing
+    Then the practice game is in "<language>"
+    When the player identifies the practice word by its free hints
+    And the player wins the practice word
+    Then the practice result in "<language>" shows the word won without points
+
+    Examples:
+      | language |
+      | English  |
+      | Español  |

@@ -181,7 +181,7 @@ Feature: Settings
     Then the home screen is in "<language>"
     When the app is killed and reopened
     Then the home screen is in "<language>"
-    And the game screen is in "<language>"
+    And the word of the day game screen is in "<language>"
     When the player opens the ranking
     Then the ranking screen is in "<language>"
     When the player goes back from the ranking and opens the settings screen

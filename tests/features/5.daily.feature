@@ -126,3 +126,24 @@ Feature: Word of the day
     When the player opens the nickname dialog from the daily result
     And the player submits a free nickname
     Then the daily result shows the player's position instead of the invitation
+
+  # T-041: words in the app's language (R6-09).
+  @language
+  Scenario: 5.13 The word of the day started in English continues in Spanish as the same single attempt
+    Given the QA account has 99 points
+    And the app is launched with the QA login
+    And the home screen shows the QA account's level and 99 points
+    And the player opens the settings screen
+    And the player chooses "English" in the language sheet
+    And the player goes back from the settings screen
+    When the player opens the word of the day
+    Then the word of the day is a word in "English"
+    When the player guesses letters until one misses
+    And the player leaves the word of the day
+    And the player opens the settings screen
+    And the player chooses "Español" in the language sheet
+    And the player goes back from the settings screen
+    And the player continues the word of the day
+    Then the same word of the day in "English" comes back with its texts in "Español"
+    When the player finishes losing the word of the day
+    Then the word of the day is over in every language with that single attempt

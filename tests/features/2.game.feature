@@ -106,3 +106,112 @@ Feature: Game
       | level | points |
       | 4     | 700    |
       | 5     | 1500   |
+
+  # T-041: words in the app's language (R6-09).
+  @language
+  Scenario Outline: 2.12 A game started in <first> keeps its word after switching to <second> and the next one is in <second>
+    Given the app is open on the home screen
+    And the player opens the settings screen
+    And the player chooses "<first>" in the language sheet
+    And the player goes back from the settings screen
+    When the player starts a game
+    Then the new game has a word in "<first>"
+    When the player guesses the letters "E"
+    And the player leaves the game for the home screen
+    And the player opens the settings screen
+    And the player chooses "<second>" in the language sheet
+    And the player goes back from the settings screen
+    And the player plays again from the home screen
+    Then the same game with the "<first>" word comes back with its texts in "<second>"
+    When the player keeps guessing letters until the game is over
+    And the player goes back home from the result screen
+    And the player starts a game
+    Then the new game has a word in "<second>"
+
+    Examples:
+      | first   | second  |
+      | English | Español |
+      | Español | English |
+
+  # T-041: words in the app's language (R6-09).
+  @language
+  Scenario: 2.13 Playing in a language without words for the account shows the notice and returns to the home screen
+    Given the QA account has 99 points
+    And the app is launched with the QA login
+    And the home screen shows the QA account's level and 99 points
+    And the player opens the settings screen
+    And the player chooses "English" in the language sheet
+    And the player goes back from the settings screen
+    When the player taps play with no word in the language
+    Then the no words notice is shown in "English"
+    And the player is back on the home screen and no game was started
+
+  # T-042: guided first game and welcome bonus (R6-10).
+  @guide
+  Scenario: 2.14 A new player follows the whole guide, gets the welcome bonus and then plays a normal game
+    Given the app is open on the home screen
+    When the new player taps play
+    And the player follows the guide up to the free step
+    And the player finds the last letters of the guide
+    Then the guide is won with the welcome bonus and the values of the next games
+    When the guest goes through the sign-in, the example ranking and the example history
+    And the player goes home from the guide
+    Then the home screen shows the points of the welcome bonus
+    And playing again opens a normal game instead of the guide
+
+  # T-042: guided first game and welcome bonus (R6-10).
+  @guide
+  Scenario: 2.15 Losing in the guide goes back to the free step and winning still gives the bonus
+    Given the app is open on the home screen
+    When the new player taps play
+    And the player follows the guide up to the free step
+    And the player misses until the stickman is gone
+    Then the guide offers to try again
+    When the player tries the guide again
+    Then the guide is back at the start of the free step
+    When the player finds the last letters of the guide
+    Then the guide is won with the welcome bonus and the values of the next games
+
+  # T-042: guided first game and welcome bonus (R6-10).
+  @guide
+  Scenario: 2.16 Skipping the guide opens a normal game with no bonus and the guide does not come back
+    Given the app is open on the home screen
+    When the new player taps play
+    And the player skips the guide
+    Then a normal game opens with no welcome bonus
+    When the player leaves the game for the home screen
+    Then the home screen still shows no points
+    And playing again opens a normal game instead of the guide
+
+  # T-042: guided first game and welcome bonus (R6-10).
+  @guide @offline
+  Scenario: 2.17 Winning the guide without a connection keeps the bonus until the connection is back
+    Given the app is open on the home screen
+    When the new player taps play
+    And the player follows the guide up to the free step
+    And the device loses its whole network
+    And the player finds the last letters of the guide
+    Then the guide is won with the bonus waiting for the connection
+    When the player continues from the guide without a connection
+    And the connection comes back and the bonus notice is shown
+    Then the home screen shows the points of the welcome bonus
+
+  # T-042: guided first game and welcome bonus (R6-10).
+  Scenario: 2.18 A signed-in player replays the guide from the settings and gets the bonus only once
+    Given the QA account has a nickname, 0 points and no welcome bonus
+    And the app is launched with the QA login
+    And the home screen shows the QA account's level and 0 points
+    And the player opens the settings screen
+    When the player replays the guide from the settings screen
+    And the player follows the guide up to the free step
+    And the player finds the last letters of the guide
+    Then the guide is won with the welcome bonus and the values of the next games
+    And the guide shows the real ranking with the account's row and the bonus
+    When the player goes on to the example history
+    And the player goes home from the guide
+    Then the home screen shows the points of the welcome bonus
+    When the player opens the settings screen
+    And the player replays the guide from the settings screen
+    And the player follows the guide up to the free step
+    And the player finds the last letters of the guide
+    Then the guide is won with no bonus card

@@ -1,15 +1,15 @@
 # ROADMAP.md — Status, Backlog, Findings and the T Queue · appium-save-the-stickman
 
-> **Updated:** 2026-12-24 · **How to read:** hot up to `<!-- end-hot -->` — §1 status, §2 backlog table, §3 operator decisions, §4 open findings. Cold: §6 `T-NNN` queue (from the app), §8 item bodies. History: `LOGS.md`.
+> **Updated:** 2026-12-25 · **How to read:** hot up to `<!-- end-hot -->` — §1 status, §2 backlog table, §3 operator decisions, §4 open findings. Cold: §6 `T-NNN` queue (from the app), §8 item bodies. History: `LOGS.md`.
 
 ## 1. Status
 - **Phase:** running — framework built (`P0-01`, 2026-12-12); scenarios run on the operator's phone over USB with the immutable `T-NNN` APKs in `docs/apk/` since `T-001` (2026-12-13). The dedicated AVD (`P0-02`) is still pending, so `P0-01` stays open by its own criterion (§8).
-- **89 scenarios** (1.1–1.3 · 2.1–2.11, 2.11 with 2 examples · 3.1–3.2 · 4.1–4.18 · 5.1–5.12 · 6.1–6.17 · 7.1–7.7 · 8.1–8.17, 8.16 with 2 examples) — same source as `PROJECT_CONTEXT.md` §1. Active `@wip`/`@skip`: none; all 89 signed off. <!-- R-COUNT -->
+- **100 scenarios** (1.1–1.3 · 2.1–2.18, 2.11 and 2.12 with 2 examples · 3.1–3.2 · 4.1–4.18 · 5.1–5.13 · 6.1–6.17 · 7.1–7.8, 7.8 with 2 examples · 8.1–8.17, 8.16 with 2 examples) — same source as `PROJECT_CONTEXT.md` §1. Active `@wip`/`@skip`: none; all 100 signed off. <!-- R-COUNT -->
 - **Device for now (operator, 2026-12-12):** the operator's phone over **USB** (`DEVICE_UDID=<usb-serial>`), installing the `T-NNN` APK from `docs/apk/` (`[R-APK]`), until the AVD (`P0-02`) exists.
 - **Queues** (open or unacknowledged only; closed requests in `LOGS.md` §1):
   - `T-NNN` received (§6): none open
   - `Q-NNN` sent (app §7): none open · `S-NNN` sent (db §6): none open
-- **Last commit:** 2026-12-24, `T-040` scenarios (6.17, 8.16, 8.17); before it `aa477c8`, daily report limit (6.16).
+- **Last commit:** 2026-12-25, `T-041`, `T-042` and `T-043` scenarios (2.12–2.18, 5.13, 7.8); before it `ae7e030`, archive of `T-040`.
 - **Repository:** branch `main`, first commit 2026-12-12 (framework + 9 scenarios + README); remote `origin` = github.com/Kal9941/appium-save-the-stickman (public; renamed from `appium-jogo-forca`).
 
 ---
@@ -60,7 +60,6 @@
 
 ### Requests
 None open.
-
 
 ## 8. Backlog item details
 
