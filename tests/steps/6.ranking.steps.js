@@ -47,7 +47,7 @@ async function expectListMatchesServer(kind, server) {
   }
 }
 
-async function expectOwnRowRanked(kind, nickname) {
+export async function expectOwnRowRanked(kind, nickname) {
   const server = await QaAccountService.ranking(kind)
   expect(server.me.nickname).toBe(nickname)
   expect(typeof server.me.position).toBe('number')
@@ -530,7 +530,11 @@ Then('the daily ranking shows the own row with the new nickname and the same poi
   await nicknameDialog().waitForGone(NICKNAME.field)
   await ranking().waitForVisible(RANKING.meName)
   // `labelOf` reads every TextView: the "Apelido salvo." notice expiring mid-scan left a stale one (2026-12-23).
-  await ranking().waitForGone('notice_success')
+  // One page source per poll: asking the notice itself whether it is displayed hung 13 s when it expired in between
+  // (6.15 on the A25, 2026-12-25).
+  await driver.waitUntil(async () => !(await driver.getPageSource()).includes('resource-id="notice_success"'), {
+    timeout: 15000, interval: 500, timeoutMsg: 'the "Apelido salvo." notice is still on screen after 15000ms',
+  })
   await expectOwnRowRanked('daily', this.nickname)
   const { me } = await QaAccountService.ranking('daily')
   expect({ points: me.totalPoints, removed: me.nicknameRemoved }).toEqual({ points: this.pointsToday, removed: false })

@@ -40,7 +40,7 @@ export class GamePage extends BasePage {
     await this.waitForGone(GAME.loading)
   }
 
-  // "5 erros restantes" / "1 erro restante" → 5 / 1.
+  // "5 erros restantes" / "1 mistake left" / "Quedan 5 errores" → 5 / 1 / 5.
   async errorsLeft() {
     return Number(/(\d+)/.exec(await this.textOf(GAME.errorsLeft))[1])
   }
@@ -52,7 +52,7 @@ export class GamePage extends BasePage {
   }
 
   static hiddenCount(description) {
-    return [...description.matchAll(/(\d+) letras? ocultas?/g)].reduce((sum, m) => sum + Number(m[1]), 0)
+    return [...description.matchAll(/(\d+) (?:letras? ocultas?|hidden letters?)/g)].reduce((sum, m) => sum + Number(m[1]), 0)
   }
 
   async keyEnabled(letter) {
@@ -82,7 +82,7 @@ export class GamePage extends BasePage {
       const errors = GamePage.nodeIn(screen, GAME.errorsLeft)
       const word = GamePage.nodeIn(screen, GAME.word)
       if (!key || !errors || !word || key.enabled === 'true') return false
-      const errorsAfter = parseInt(errors.text, 10)
+      const errorsAfter = Number(/\d+/.exec(errors.text)?.[0]) // "Quedan 5 errores" in Spanish
       const hiddenAfter = GamePage.hiddenCount(word['content-desc'])
       if (errorsAfter === errorsBefore && hiddenAfter === hiddenBefore) return false
       outcome = {

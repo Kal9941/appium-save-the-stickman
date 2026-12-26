@@ -13,6 +13,7 @@ import { DailyCard, DAILY } from '../pages/DailyCard.js'
 import { NicknameDialog, NICKNAME } from '../pages/NicknameDialog.js'
 import { QaAccountService } from '../services/QaAccountService.js'
 import { freeNickname } from './4.account.steps.js'
+import { expectGameOpenedIn, expectSameGameFrom } from './2.game.steps.js'
 
 const env = loadEnv()
 const home = () => new HomePage(driver)
@@ -485,4 +486,46 @@ Then('the daily result shows the player\'s position instead of the invitation', 
   expect(await result().textOf(RESULT.dailyRank)).toBe(`${position}º`)
   expect(await result().textOf(RESULT.dailyPosition)).toMatch(/^no ranking de hoje/)
   expect(await result().count(RESULT_NICKNAME)).toBe(0)
+})
+
+// ---- 5.13 One attempt a day, whatever the language (T-041, R6-09)
+
+Then('the word of the day is a word in {string}', async function (language) {
+  await game().waitUntilLoaded()
+  expect(await game().count(DAILY.gameBadge)).toBe(1)
+  this.game = { category: await game().textOf(GAME.category) }
+  await expectGameOpenedIn(this, language)
+  const server = await QaAccountService.dailyStatus()
+  expect(server.state).toBe('in_progress')
+  this.dailyGameId = server.gameId
+})
+
+Then('the same word of the day in {string} comes back with its texts in {string}', async function (wordLanguage, textLanguage) {
+  await expectSameGameFrom(this, wordLanguage, textLanguage)
+  expect(await game().count(DAILY.gameBadge)).toBe(1)
+})
+
+Then('the word of the day is over in every language with that single attempt', async function () {
+  expect(await result().count(RESULT.dailyBadge)).toBe(1)
+  expect(Number.isInteger(this.dailyGameId)).toBe(true)
+  for (const language of ['pt', 'en', 'es']) {
+    const { state, gameId } = await QaAccountService.dailyStatus(language)
+    expect({ language, state, gameId }).toEqual({ language, state: 'done', gameId: this.dailyGameId })
+  }
+})
+
+// Unlike "opens the word of the day", keeps the letters already guessed.
+When('the player continues the word of the day', async () => {
+  await home().waitUntilLoaded()
+  await card().open()
+})
+
+When('the player finishes losing the word of the day', async function () {
+  const tried = this.guesses.map((g) => g.letter)
+  for (const letter of RARE_FIRST.filter((l) => !tried.includes(l))) {
+    const outcome = await game().guess(letter)
+    this.guesses.push(outcome)
+    if (outcome.ended) break
+  }
+  await result().waitUntilLoaded()
 })

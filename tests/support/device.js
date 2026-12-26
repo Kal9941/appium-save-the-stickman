@@ -83,6 +83,13 @@ export const hasValidatedNetwork = async (driver) => String(await shell(driver, 
   .split(/\r?\n/).some((l) => /NetworkAgentInfo\{/.test(l) && /IS_VALIDATED/.test(l) && !/extra: ims/.test(l))
 const NETWORK_BACK_TIMEOUT_MS = 90000
 
+// Radios back on without waiting, for a scenario that watches what the app does at that moment. `radiosOff` stays set,
+// so `restoreNetwork` in `afterScenario` still waits for the validated network.
+export async function switchRadiosOn(driver) {
+  await shell(driver, 'cmd', ['wifi', 'set-wifi-enabled', 'enabled'])
+  await shell(driver, 'svc', ['data', 'enable'])
+}
+
 export async function restoreNetwork(driver) {
   if (radiosOff) {
     await shell(driver, 'cmd', ['wifi', 'set-wifi-enabled', 'enabled'])

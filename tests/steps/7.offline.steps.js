@@ -4,10 +4,12 @@ import { OfflinePage, OFFLINE } from '../pages/OfflinePage.js'
 import { HomePage, HOME } from '../pages/HomePage.js'
 import { GamePage, GAME, HINT_DIALOG } from '../pages/GamePage.js'
 import { ResultPage, RESULT } from '../pages/ResultPage.js'
-import { practiceCandidates } from '../support/practicePack.js'
+import { practiceCandidates, practiceWords } from '../support/practicePack.js'
 import { disableNetwork, restoreNetwork, hasValidatedNetwork } from '../support/device.js'
 import { launchApp, killApp } from '../support/appLifecycle.js'
 import { loadEnv } from '../support/loadEnv.js'
+import { TEXTS } from './8.settings.steps.js'
+import { loggedGameLanguages } from './2.game.steps.js'
 
 const env = loadEnv()
 const offline = () => new OfflinePage(driver)
@@ -144,13 +146,13 @@ Then('the free hints showed the pack word\'s hints in order and none is left', a
 
 // Category + word length + free hints until a single pack word is left (first hints repeat in a category).
 When('the player identifies the practice word by its free hints', async function () {
-  const category = (await game().textOf(GAME.category)).replace(/^Categoria: /, '')
+  const category = (await game().textOf(GAME.category)).replace(/^[^:]+: /, '')
   const length = GamePage.hiddenCount(await game().wordDescription())
   const hints = []
   let words = []
   do {
     hints.push(await takeFreeHint(this))
-    words = practiceCandidates(category, length, hints)
+    words = practiceCandidates(category, length, hints, this.practiceLanguage)
   } while (words.length > 1 && hints.length < 3)
   if (words.length !== 1) throw new Error(`practice pack: ${words.length} words in "${category}" (${length} letters) with hints ${JSON.stringify(hints)}`)
   this.practiceWord = words[0]
@@ -308,4 +310,36 @@ Then('the second free hint is shown', async () => {
   expect(await game().count(GAME.hint(1))).toBe(1)
   expect(await game().textOf(GAME.hintLabel)).toMatch(/^Dica 2 de \d+$/)
   expect(await game().count(HINT_DIALOG.dialog)).toBe(0)
+})
+
+// ---- 7.8 Practice in the app's language (T-043, R6-09): each language has its own pack in the APK
+
+Then('the offline screen is in {string} and offers the practice', async (language) => {
+  const text = TEXTS[language].offline
+  expect(await offline().textOf(OFFLINE.title)).toBe(text.title)
+  expect(await offline().labelOf(OFFLINE.retry)).toBe(text.retry)
+  expect(await offline().labelOf(OFFLINE.practice)).toBe(text.practice)
+  expect(await offline().textOf(OFFLINE.footer)).toBe(text.footer)
+})
+
+Then('the practice game is in {string}', async function (language) {
+  const { code, category, practice } = TEXTS[language]
+  this.practiceLanguage = code
+  expect(await game().textOf(GAME.practiceBadge)).toBe(practice.badge)
+  expect(await game().textOf(GAME.title)).toBe(practice.title)
+  expect(await game().labelOf(GAME.hintButton)).toBe(practice.hint)
+  const shown = await game().textOf(GAME.category)
+  expect(shown.startsWith(category)).toBe(true)
+  expect(practiceWords(code).map((w) => w.category)).toContain(shown.slice(category.length))
+  expect(await loggedGameLanguages()).toEqual([code])
+})
+
+Then('the practice result in {string} shows the word won without points', async function (language) {
+  const { practice } = TEXTS[language]
+  expect(await result().textOf(RESULT.practiceBadge)).toBe(practice.badge)
+  expect(await result().textOf(RESULT.title)).toBe(practice.won)
+  expect(await result().textOf(RESULT.word)).toBe(this.practiceWord.word)
+  expect(await result().count(RESULT.pointsCard)).toBe(0)
+  await result().scrollUntilVisible(RESULT.practiceNote)
+  expect(await result().textOf(RESULT.practiceNote)).toBe(practice.note)
 })

@@ -273,6 +273,7 @@ Operational discipline checklist, valid for **every** turn, even when the reques
 ## 4. System heuristics `[R-UI]`
 ### 4.1 Game screen
 - 2026-12-12: a used key exposes only `enabled="false"` (its "certa"/"errada" state description is not in the dump) → read hit/miss from `game_text_errors_left` and the word's content-desc. The content-desc groups hidden runs (`Palavra: 1 letra oculta, A, 1 letra oculta, O`) → the hidden count is the **sum** of every group (`GamePage.hiddenCount`).
+- 2026-12-25 (`T-042`): the first game of a clean install opens the guide → `beforeScenario` launches with `qa_guide=false`, or `true` with the `@guide` tag; the guide ignores taps for a moment after each balloon (`GuidePage.tapNew`).
 
 ### 4.2 Account / QA login
 - 2026-12-13: a QA launch command (`qa_email`/`qa_password`/`qa_guest`, `launchWithExtras`) restarts the task (sign out → sign in): wait for the target Home state (e.g. `99 pts`) before any tap, or the game screen is recreated mid-action.
@@ -320,11 +321,11 @@ One monospaced code block, read on the spot: `BACKLOG` (`ROADMAP.md` §2) · `RE
 - After airplane mode off, the emulator may take minutes to mark the network `VALIDATED`: prove reconnection by the app's behavior, not by the system flag.
 - In Git Bash, `adb pull /sdcard/x` becomes a Windows path: export `MSYS_NO_PATHCONV=1` in helpers.
 - 2026-12-15 (`T-011`): on the phone the per-package firewall (`cmd connectivity` chain3) cuts the app but the system still reports internet `VALIDATED`, so screens that read that flag (practice Result "A internet voltou") see online → `disableNetwork(driver, { radios: true })` turns wifi and data off over **USB** (never over adb wifi); `restoreNetwork` undoes only what this worker turned off. Prove the network is back with a validated network in `dumpsys connectivity` (what the app reads), never a ping: on 2026-12-15 the wifi did not rejoin and the carrier's LTE dropped ICMP.
-- 2026-12-15 (`T-011`): words of the offline practice are read from the APK under test (`tests/support/practicePack.js`, `assets/practice/words.json`); first hints repeat inside a category → identify by category + letter count + more free hints.
+- 2026-12-15 (`T-011`): words of the offline practice are read from the APK under test (`tests/support/practicePack.js`, `assets/practice/words.json`; `words-en.json` and `words-es.json` since `T-043`); first hints repeat inside a category → identify by category + letter count + more free hints.
 - 2026-12-17 (operator's new phone, Samsung Galaxy A25, Android 16 / One UI 8): not seen at all by Windows with the first cable (charge-only) → a data cable; Samsung's **Auto Blocker** must be off for adb; unlike the POCO, `adb install` over **wifi** works (`tcpip 5555`), so non-`@offline` scenarios may run over wifi; the USB link dropped mid-install once — check `adb devices` before blaming the run.
 - 2026-12-18 (Samsung A25): unplugged and idle overnight it falls into **Doze** and the lock screen (PIN): the app opens on "Sem conexão" with wifi fine → the operator unlocks it (keep it on the charger: "stay awake" works only while plugged). Leaving a filled email + password form opens **Samsung Pass** "Salvar…?" (system UI, `android:id/autofill_save_no`), which stays over the app into the next run → decline it in the step, never "Nunca usar".
 - 2026-12-24 (A25): the app's session tests its own builds on this phone; a run of the suite installed an old APK over one and wiped its data. Before any run: `ListAgents` (App session busy?), `scrcpy.exe` already open, app locale or time zone changed → stop and ask (`[R-MULTI]`).
-- 2026-12-23 (A25, `T-039`): the screen turns off after 30 s even mid-run → dump of `aodservice` only, "home_… not displayed" → keep `scrcpy --stay-awake` open for the whole run.
+- 2026-12-23 (A25, `T-039`): the screen turns off after 30 s even mid-run → dump of `aodservice` only, "home_… not displayed" → keep `scrcpy --stay-awake` open for the whole run, or `svc power stayon usb` (2026-12-25), putting `settings global stay_on_while_plugged_in` back to `0` after it.
 - 2026-12-22 (A25): after the repository folder is renamed, `Could not find a driver for automationName 'UiAutomator2'` → stale `installPath` in `node_modules/.cache/appium/extensions.yaml` → correct the path there.
 - 2026-12-22 (A25): Samsung Internet hides the page content and the full address from UiAutomator2 → tap the address bar and read its text; `dumpsys window` prints a window's `apr=` as a number → read `mLastStatusBarAppearanceRegions`.
 - 2026-12-18 (A25, app ≥ 0.7.4.2): `mobile: terminateApp` reports "still running" even with `timeout` → `killApp` (`am force-stop` + wait for empty `pidof`). Portrait-only app: `setOrientation` is refused ("locked programmatically") → turn the phone through `settings put system user_rotation 1` (auto-rotate off), restoring both settings in `finally`.
@@ -333,9 +334,13 @@ One monospaced code block, read on the spot: `BACKLOG` (`ROADMAP.md` §2) · `RE
 - 2026-12-21 (POCO X7 Pro): `adb install` over **wifi** worked (`-r -d`, app already installed), so non-radios scenarios may run over wifi there too; the Google scenarios (4.9, 4.11, 8.3) need a phone with a Google account: `dumpsys account` before the run (the A25 has none → "add an account" screen instead of the picker).
 - 2026-12-21 (POCO): `Appium Settings app is not running after 5000ms` = `io.appium.settings` crashes without the location permission (`logcat -b crash`: FGS type location) → with the operator's OK, `pm grant io.appium.settings` `ACCESS_COARSE_LOCATION` + `ACCESS_FINE_LOCATION`. A heads-up notification of another app can swallow a tap on the top bar (gear): re-run and delete the capture.
 - 2026-12-23 (POCO): location in use with no test running = `io.appium.settings` keeps its location foreground service (`dumpsys activity services io.appium.settings` → `types=0x00000008`) after the session → `onComplete` force-stops it (`stopAppiumSettings`); a run killed midway skips the hook: `adb shell am force-stop io.appium.settings`. Keep the location permission, the helper crashes without it.
-- 2026-12-23 (A25): `guess "x" got no answer` / `element_not_interactable` with the app already on Level up or Result = the game ended between two reads of one poll, and wdio waited 10 s + 5 s for the gone element → inside a polling condition read ONE `getPageSource()` (`GamePage.nodeIn`), never one call per element.
+- 2026-12-23 (A25): `guess "x" got no answer` / `element_not_interactable` with the app already on Level up or Result = the game ended between two reads of one poll, and wdio waited 10 s + 5 s for the gone element → inside a polling condition read ONE `getPageSource()` (`GamePage.nodeIn`), never one call per element. Same for a notice that expires: `waitForGone('notice_success')` hung 13 s on it (6.15, 2026-12-25) → poll the page source.
 - 2026-12-23: a run went on after `adb install` failed in `onPrepare` (adb daemon down) = wdio only logs an ordinary hook error → `stopRunOnError` rethrows it as `SevereServiceError`, which stops the run. No `apk-used.json` in the run folder = no traceable APK, the result does not count.
 - 2026-12-23 (A25): first Google sign-in of an account with the app shows a consent page (name, e-mail, photo) → 4.11 stops with `google_consent_needed`; with the account owner's OK, one run with `GOOGLE_CONSENT=1`. `@no_browser` turns the browsers off with `pm disable-user` and `afterScenario` restores them and the default one; a run killed midway: `adb shell pm enable <package>` (the log line `browsers turned off` lists them).
+
+- 2026-12-25 (A25): a run right after another, or after one that was killed, finds port 4723 busy (`EADDRINUSE`) → wait for the port to be free, with a limit; an Appium left by your own killed run is stopped by its PID, never someone else's. No "Spec Files … passed" line = nothing ran.
+- 2026-12-25 (A25): `app data not cleared after installing the APK` stopped a few runs before any test; green when repeated, cause not investigated.
+- 2026-12-25 (A25): a Google sign-in prompt ("Você está tentando fazer login?") covered the app mid-run (page source of `com.google.android.gms`) → never answer it: it belongs to the account owner; tell the operator and stop using the phone until they settle it.
 
 ## 12. Editing `.agents/*.md`, `README.md` and `docs/*.md` by tool `[R-EDIT]`
 - UTF-8 with LF; never `perl -0pi` with `:encoding` on an insertion block; PowerShell `WriteAllText` with `UTF8Encoding($false)`, backtick text only in single quotes; after any automated edit `grep -c 'Ã'` and a plausible `git diff --stat`; `rm` never with a raw `"$VAR"/...`.
@@ -343,9 +348,9 @@ One monospaced code block, read on the spot: `BACKLOG` (`ROADMAP.md` §2) · `RE
 ## 14. Scenario routing `[R-ROUTE]`
 | Screen / area (app) | Owning feature |
 |---|---|
-| Home (guest) | `1.home.feature` (planned) |
-| Game (keyboard, hints, hangman, win/lose) | `2.game.feature` (planned) |
-| Points and levels | `3.levels.feature` (planned) |
+| Home (guest) | `1.home.feature` |
+| Game (keyboard, hints, hangman, win/lose), guided first game | `2.game.feature` |
+| Points and levels | `3.levels.feature` |
 | Login (dev QA login, D-36), nickname (R2) | `4.account.feature` |
 | Word of the day (R2) | `5.daily.feature` |
 | Rankings (R2) | `6.ranking.feature` |
